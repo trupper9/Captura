@@ -1,0 +1,74 @@
+#pragma code_page(65001)
+
+#include <windows.h>
+#include <commctrl.h>
+#include "resource.h"
+#include "Version.h"
+
+IDI_APP ICON "Captura.ico"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION CAPTURA_VERSION_MAJOR, CAPTURA_VERSION_MINOR, CAPTURA_VERSION_PATCH, 0
+PRODUCTVERSION CAPTURA_VERSION_MAJOR, CAPTURA_VERSION_MINOR, CAPTURA_VERSION_PATCH, 0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041604B0"
+        BEGIN
+            VALUE "FileDescription", "Captura — prints rápidos para Windows"
+            VALUE "FileVersion", CAPTURA_VERSION_TEXT
+            VALUE "InternalName", "Captura"
+            VALUE "OriginalFilename", "Captura.exe"
+            VALUE "ProductName", "Captura"
+            VALUE "ProductVersion", CAPTURA_VERSION_TEXT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0416, 1200
+    END
+END
+
+IDD_SETTINGS DIALOGEX 0, 0, 262, 320
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "Captura — Configurações"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    GROUPBOX        "Como capturar", IDC_STATIC, 7, 7, 248, 74
+    LTEXT           "Atalho:", IDC_STATIC, 16, 23, 70, 8
+    CONTROL         "", IDC_HOTKEY, "msctls_hotkey32", WS_BORDER | WS_TABSTOP, 92, 21, 154, 14
+    AUTOCHECKBOX    "Usar a tecla Print Screen", IDC_PRINTSCREEN, 16, 41, 230, 10
+    LTEXT           "Segundos no canto:", IDC_STATIC, 16, 61, 70, 8
+    EDITTEXT        IDC_SECONDS, 92, 59, 40, 14, ES_NUMBER
+    CONTROL         "", IDC_SECONDS_SPIN, "msctls_updown32",
+                    UDS_SETBUDDYINT | UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_ARROWKEYS | UDS_NOTHOUSANDS,
+                    132, 59, 10, 14
+
+    GROUPBOX        "Animações", IDC_STATIC, 7, 86, 248, 52
+    LTEXT           "Entrada:", IDC_STATIC, 16, 101, 70, 8
+    COMBOBOX        IDC_ENTRY_ANIMATION, 92, 99, 104, 200, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Saída:", IDC_STATIC, 16, 119, 70, 8
+    COMBOBOX        IDC_EXIT_ANIMATION, 92, 117, 104, 200, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Testar", IDC_PREVIEW_ANIMATION, 200, 99, 46, 32
+
+    GROUPBOX        "Quem mais usa a tecla Print Screen", IDC_STATIC, 7, 144, 248, 72
+    LTEXT           "", IDC_CONFLICTS, 16, 157, 230, 34
+    PUSHBUTTON      "Abrir configurações do Windows", IDC_OPEN_WINDOWS_SETTINGS, 16, 195, 122, 14
+    PUSHBUTTON      "Verificar de novo", IDC_RECHECK, 142, 195, 70, 14
+
+    GROUPBOX        "Arquivos", IDC_STATIC, 7, 222, 248, 52
+    AUTOCHECKBOX    "Salvar cada captura nesta pasta:", IDC_AUTOSAVE, 16, 236, 230, 10
+    EDITTEXT        IDC_FOLDER, 16, 251, 172, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "Procurar...", IDC_BROWSE, 192, 251, 54, 14
+
+    AUTOCHECKBOX    "Iniciar com o Windows", IDC_STARTUP, 16, 284, 230, 10
+
+    DEFPUSHBUTTON   "Salvar", IDOK, 147, 299, 52, 14
+    PUSHBUTTON      "Cancelar", IDCANCEL, 203, 299, 52, 14
+END
