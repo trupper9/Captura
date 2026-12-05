@@ -30,6 +30,15 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # Fails before building: no else/ternary and blank lines between blocks (scripts/style).
+      - name: Check the code rules
+        shell: pwsh
+        run: |
+          python -I scripts/style/no_else.py src tests
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python -I scripts/style/spacing.py --check src tests
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - name: Plan the release
         id: plan
         shell: pwsh
