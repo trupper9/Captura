@@ -1,4 +1,5 @@
 #include "App.h"
+#include "Installer.h"
 #include "Win32Handles.h"
 #include "WinRt.h"
 #include "XamlApp.h"
@@ -44,6 +45,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 {
     // Takes the current folder out of the DLL search: a DLL planted there is never loaded.
     SetDllDirectoryW(L"");
+    // Setup.exe and the uninstaller start the app with their own arguments: handled here, then it ends.
+    runInstallerHooks();
     const SingleInstanceLock lock;
 
     if (!lock.isFirst()) {

@@ -41,9 +41,11 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalOptions>%(AdditionalOptions) /bigobj</AdditionalOptions>
+      <AdditionalIncludeDirectories>..\..\third_party\velopack\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>..\..\third_party\velopack\lib\velopack_libc_win_x64_msvc.dll.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -60,6 +62,7 @@
     <ClInclude Include="Choice.h" />
     <ClInclude Include="FolderPicker.h" />
     <ClInclude Include="GlassBackdrop.h" />
+    <ClInclude Include="Installer.h" />
     <ClInclude Include="PreviewPopup.h" />
     <ClInclude Include="PrintScreenHook.h" />
     <ClInclude Include="SelectionOverlay.h" />
@@ -79,6 +82,7 @@
     <ClCompile Include="AppIcon.cpp" />
     <ClCompile Include="FolderPicker.cpp" />
     <ClCompile Include="GlassBackdrop.cpp" />
+    <ClCompile Include="Installer.cpp" />
     <ClCompile Include="PreviewPopup.cpp" />
     <ClCompile Include="PrintScreenHook.cpp" />
     <ClCompile Include="SelectionOverlay.cpp" />
@@ -91,6 +95,12 @@
     <ClCompile Include="XamlApp.cpp" />
     <ClCompile Include="XamlLoader.cpp" />
     <ClCompile Include="main.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Velopack library (installer and updates): the DLL goes next to the executable. -->
+    <CopyFileToFolders Include="..\..\third_party\velopack\lib\velopack_libc.dll">
+      <DestinationFolders>$(OutDir)</DestinationFolders>
+    </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Captura.rc" />
