@@ -1,6 +1,7 @@
 #ifndef CAPTURA_APP_H
 #define CAPTURA_APP_H
 
+#include <functional>
 #include <memory>
 #include <random>
 
@@ -8,16 +9,22 @@
 #include "PrintScreenHook.h"
 #include "SaveQueue.h"
 #include "SelectionOverlay.h"
+#include "SettingsWindow.h"
 #include "Settings.h"
 #include "TrayIcon.h"
+
+// Class of the hidden window, so a second launch can find the running app.
+constexpr const wchar_t* APP_WINDOW_CLASS = L"Captura.App";
+// Registered message a second launch posts to the running app: it opens the settings window.
+constexpr const wchar_t* SHOW_SETTINGS_MESSAGE = L"Captura.ShowSettings";
 
 // Hidden window that owns the tray icon, the shortcuts and the capture → select → show cycle.
 class App : NonCopyable {
 public:
-    explicit App(HINSTANCE instance);
+    // `exitApplication` ends the WinUI message loop; App calls it from the tray menu "Sair".
+    App(HINSTANCE instance, std::function<void()> exitApplication);
 
-    bool initialize();
-    int run();
+    [[nodiscard]] bool initialize();
 
     LRESULT handleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
@@ -35,6 +42,8 @@ private:
     void showTrayMenu(POINT anchor);
     void executeMenuCommand(UINT command);
     void openSettings();
+    void applySettings(const SettingsChoice& choice);
+    void onSettingsClosed();
     void openCaptureFolder();
     void exitApp();
     void warnAboutPrintScreenConflicts();
@@ -46,6 +55,7 @@ private:
     HINSTANCE m_instance{};
     HWND m_window = nullptr;
     UINT m_taskbarCreatedMessage = 0;
+    UINT m_showSettingsMessage = 0;
     Settings m_settings;
     UniqueIcon m_icon;
     TrayIcon m_tray;
@@ -56,6 +66,9 @@ private:
     bool m_settingsOpen = false;
     std::mt19937 m_random{std::random_device{}()};
     SaveQueue m_saveQueue;
+    std::function<void()> m_exitApplication;
+    HICON m_windowIcon{};
+    std::unique_ptr<SettingsWindow> m_settingsWindow;
 };
 
 #endif

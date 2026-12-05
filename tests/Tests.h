@@ -7,5 +7,6 @@ TestList animationTests();
 TestList popupMotionTests();
 TestList hotkeyTests();
 TestList screenCaptureTests();
+TestList settingsTests();
 
 #endif

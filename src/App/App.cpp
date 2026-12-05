@@ -8,20 +8,19 @@
 #include <windowsx.h>
 
 #include "AppIcon.h"
-#include "AppMessages.h"
 #include "Clipboard.h"
 #include "GpuContext.h"
 #include "Hotkey.h"
 #include "MessageOwnership.h"
 #include "Paths.h"
-#include "SettingsDialog.h"
+#include "SettingsWindow.h"
 #include "ShortcutConflicts.h"
 #include "Startup.h"
 #include "Window.h"
+#include "resource.h"
 
 namespace {
 
-constexpr const wchar_t* WINDOW_CLASS = L"Captura.App";
 constexpr const wchar_t* APP_NAME = L"Captura";
 
 constexpr UINT WM_APP_TRAY = WM_APP + 1;
@@ -68,7 +67,8 @@ UINT menuFlagsFor(bool enabled)
 
 }
 
-App::App(HINSTANCE instance) : m_instance(instance)
+App::App(HINSTANCE instance, std::function<void()> exitApplication)
+    : m_instance(instance), m_exitApplication(std::move(exitApplication))
 {
 }
 
@@ -78,13 +78,13 @@ bool App::initialize()
     windowClass.cbSize = sizeof(windowClass);
     windowClass.lpfnWndProc = routeWindowMessage<App>;
     windowClass.hInstance = m_instance;
-    windowClass.lpszClassName = WINDOW_CLASS;
+    windowClass.lpszClassName = APP_WINDOW_CLASS;
 
     if (!ensureWindowClass(windowClass)) {
         return false;
     }
 
-    m_window = CreateWindowExW(0, WINDOW_CLASS, APP_NAME, WS_OVERLAPPED, 0, 0, 0, 0, nullptr, nullptr,
+    m_window = CreateWindowExW(0, APP_WINDOW_CLASS, APP_NAME, WS_OVERLAPPED, 0, 0, 0, 0, nullptr, nullptr,
                                m_instance, this);
 
     if (m_window == nullptr) {
@@ -92,11 +92,14 @@ bool App::initialize()
     }
 
     m_taskbarCreatedMessage = RegisterWindowMessageW(L"TaskbarCreated");
+    m_showSettingsMessage = RegisterWindowMessageW(SHOW_SETTINGS_MESSAGE);
     m_settings = loadSettings();
     clearTemporaryCaptures();
     m_saveQueue.start(m_window, WM_APP_FILE_SAVED);
 
     m_icon = createAppIcon(GetSystemMetricsForDpi(SM_CXSMICON, GetDpiForSystem()));
+    // Shared resource icon (the .ico has every size): Windows owns it, nothing to destroy.
+    m_windowIcon = LoadIconW(m_instance, MAKEINTRESOURCEW(IDI_APP));
     m_tray.add(m_window, WM_APP_TRAY, m_icon.get(), trayTip());
 
     // Create the GPU devices now, so the first Print Screen opens without delay.
@@ -126,20 +129,13 @@ void App::warnAboutPrintScreenConflicts()
     m_tray.showNotice(L"Conflito com a tecla Print Screen", describeConflicts(conflicts));
 }
 
-int App::run()
-{
-    MSG message{};
-
-    while (GetMessageW(&message, nullptr, 0, 0) > 0) {
-        TranslateMessage(&message);
-        DispatchMessageW(&message);
-    }
-
-    return static_cast<int>(message.wParam);
-}
-
 LRESULT App::handleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
+    if (message == m_showSettingsMessage && message != 0) {
+        openSettings();
+        return 0;
+    }
+
     if (message == m_taskbarCreatedMessage && message != 0) {
         m_tray.restore();
         return 0;
@@ -167,17 +163,9 @@ LRESULT App::handleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lPar
         onFileSaved(lParam);
 
         return 0;
-    case WM_APP_PREVIEW_ANIMATION:
-        startPreview(static_cast<int>(wParam) - 1, static_cast<int>(lParam) - 1);
-
-        return 0;
     case WM_TIMER:
         KillTimer(window, wParam);
         startCapture();
-
-        return 0;
-    case WM_DESTROY:
-        PostQuitMessage(0);
 
         return 0;
     default:
@@ -383,10 +371,6 @@ void App::onTrayEvent(WPARAM wParam, LPARAM lParam)
 
 void App::showTrayMenu(POINT anchor)
 {
-    if (m_settingsOpen) {
-        return;
-    }
-
     const UniqueMenu menu(CreatePopupMenu());
     AppendMenuW(menu.get(), MF_STRING, menuId(MenuCommand::Capture), L"Capturar agora");
     AppendMenuW(menu.get(), MF_STRING, menuId(MenuCommand::Settings), L"Configurações...");
@@ -427,34 +411,52 @@ void App::executeMenuCommand(UINT command)
     }
 }
 
-// While the dialog is open the shortcuts are released, so the shortcut field can receive them.
+// While the window is open the shortcuts are released, so the shortcut field can receive them.
 void App::openSettings()
 {
-    if (m_settingsOpen) {
+    if (m_settingsWindow) {
+        m_settingsWindow->present();
         return;
     }
 
     m_settingsOpen = true;
     releaseInputBindings();
 
-    const SettingsDialogResult current{m_settings, isStartupEnabled()};
-    const std::optional<SettingsDialogResult> chosen = showSettingsDialog(m_instance, m_window, current);
+    SettingsWindowCallbacks callbacks;
+    callbacks.saved = [this](const SettingsChoice& choice) { applySettings(choice); };
+    callbacks.closed = [this] { onSettingsClosed(); };
+    callbacks.preview = [this](int entryStyle, int exitStyle) { startPreview(entryStyle, exitStyle); };
+    const SettingsChoice current{m_settings, isStartupEnabled()};
 
-    if (chosen) {
-        m_settings = chosen->settings;
-        m_tray.setTip(trayTip());
+    try {
+        m_settingsWindow = std::make_unique<SettingsWindow>(m_windowIcon, current, std::move(callbacks));
+        m_settingsWindow->present();
+    } catch (const winrt::hresult_error& error) {
+        m_tray.showNotice(APP_NAME, L"Não foi possível abrir as Configurações: " + std::wstring(error.message()));
+    }
+}
 
-        if (!saveSettings(m_settings)) {
-            m_tray.showNotice(APP_NAME, L"Não foi possível gravar as configurações.");
-        }
+void App::applySettings(const SettingsChoice& choice)
+{
+    m_settings = choice.settings;
+    m_tray.setTip(trayTip());
 
-        if (!setStartupEnabled(chosen->startWithWindows)) {
-            m_tray.showNotice(APP_NAME, L"Não foi possível mudar a opção de iniciar com o Windows.");
-        }
+    if (!saveSettings(m_settings)) {
+        m_tray.showNotice(APP_NAME, L"Não foi possível gravar as configurações.");
     }
 
+    if (!setStartupEnabled(choice.startWithWindows)) {
+        m_tray.showNotice(APP_NAME, L"Não foi possível mudar a opção de iniciar com o Windows.");
+    }
+}
+
+// The window is destroyed on the next turn of the message loop: this runs inside one of its events.
+void App::onSettingsClosed()
+{
     applyInputBindings();
     m_settingsOpen = false;
+    winrt::Microsoft::UI::Dispatching::DispatcherQueue::GetForCurrentThread().TryEnqueue(
+        [this] { m_settingsWindow.reset(); });
 }
 
 void App::openCaptureFolder()
@@ -469,11 +471,14 @@ void App::openCaptureFolder()
 
 void App::exitApp()
 {
+    m_settingsWindow.reset();
     m_overlay.reset();
     m_popup.reset();
     releaseInputBindings();
     m_tray.remove();
     DestroyWindow(m_window);
+    m_window = nullptr;
+    m_exitApplication();
 }
 
 void App::applyInputBindings()

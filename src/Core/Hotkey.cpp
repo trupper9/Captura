@@ -3,26 +3,29 @@
 #include <algorithm>
 #include <array>
 
-#include <windows.h>
-#include <commctrl.h>
-
 namespace {
 
 struct ModifierInfo {
     UINT modifier;
-    BYTE controlFlag;
     const wchar_t* name;
 };
 
-constexpr std::array<ModifierInfo, 3> MODIFIERS{{
-    {MOD_CONTROL, HOTKEYF_CONTROL, L"Ctrl"},
-    {MOD_ALT, HOTKEYF_ALT, L"Alt"},
-    {MOD_SHIFT, HOTKEYF_SHIFT, L"Shift"},
+// The order Windows itself uses when it writes shortcuts.
+constexpr std::array<ModifierInfo, 4> MODIFIERS{{
+    {MOD_WIN, L"Win"},
+    {MOD_CONTROL, L"Ctrl"},
+    {MOD_ALT, L"Alt"},
+    {MOD_SHIFT, L"Shift"},
 }};
+
+constexpr std::array<UINT, 10> MODIFIER_KEYS{
+    VK_CONTROL, VK_LCONTROL, VK_RCONTROL, VK_MENU, VK_LMENU, VK_RMENU, VK_SHIFT, VK_LSHIFT, VK_RSHIFT, VK_LWIN,
+};
 
 constexpr const wchar_t* SEPARATOR = L" + ";
 constexpr std::size_t KEY_NAME_LENGTH = 64;
 constexpr int SCAN_CODE_SHIFT = 16;
+constexpr UINT ALL_MODIFIERS = MOD_WIN | MOD_CONTROL | MOD_ALT | MOD_SHIFT;
 
 std::wstring keyName(UINT key)
 {
@@ -34,32 +37,11 @@ std::wstring keyName(UINT key)
     return std::wstring(name.data(), static_cast<std::size_t>(std::max(length, 0)));
 }
 
+bool isFunctionKey(UINT key)
+{
+    return key >= VK_F1 && key <= VK_F24;
 }
 
-BYTE toHotkeyControlFlags(UINT modifiers)
-{
-    BYTE flags = 0;
-
-    for (const ModifierInfo& info : MODIFIERS) {
-        if ((modifiers & info.modifier) != 0) {
-            flags |= info.controlFlag;
-        }
-    }
-
-    return flags;
-}
-
-UINT fromHotkeyControlFlags(BYTE flags)
-{
-    UINT modifiers = 0;
-
-    for (const ModifierInfo& info : MODIFIERS) {
-        if ((flags & info.controlFlag) != 0) {
-            modifiers |= info.modifier;
-        }
-    }
-
-    return modifiers;
 }
 
 std::wstring describeHotkey(UINT modifiers, UINT key)
@@ -78,4 +60,18 @@ std::wstring describeHotkey(UINT modifiers, UINT key)
     }
 
     return text + keyName(key);
+}
+
+bool isModifierKey(UINT key)
+{
+    return key == VK_RWIN || std::ranges::find(MODIFIER_KEYS, key) != MODIFIER_KEYS.end();
+}
+
+bool isAcceptableShortcut(UINT modifiers, UINT key)
+{
+    if (key == 0 || isModifierKey(key)) {
+        return false;
+    }
+
+    return (modifiers & ALL_MODIFIERS) != 0 || isFunctionKey(key);
 }
