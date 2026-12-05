@@ -5,14 +5,14 @@
 # Captura
 
 **Prints rápidos para Windows: aperte Print Screen, escolha a área e pronto.**<br>
-C++20 · Win32 · Direct2D · DirectComposition · um único `.exe` de 500 KB
+C++20 · WinUI 3 · Direct2D · DirectComposition
 
 [![Última versão](https://img.shields.io/github/v/release/trupper9/Captura?label=vers%C3%A3o&color=2563eb)](https://github.com/trupper9/Captura/releases/latest)
 [![Build](https://github.com/trupper9/Captura/actions/workflows/release.yml/badge.svg)](https://github.com/trupper9/Captura/actions/workflows/release.yml)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C)
 
-[**⬇ Baixar o Captura.exe**](https://github.com/trupper9/Captura/releases/latest/download/Captura.exe)
+[**⬇ Baixar o Captura**](https://github.com/trupper9/Captura/releases/latest/download/Captura-win-x64.zip)
 &nbsp;·&nbsp;
 [Todas as versões](https://github.com/trupper9/Captura/releases)
 
@@ -79,13 +79,14 @@ taxa do seu monitor.
 
 ## 🚀 Começando
 
-1. Baixe o [**Captura.exe**](https://github.com/trupper9/Captura/releases/latest/download/Captura.exe).
-   Não precisa instalar: abra e ele vai para a bandeja, perto do relógio.
+1. Baixe o [**Captura-win-x64.zip**](https://github.com/trupper9/Captura/releases/latest/download/Captura-win-x64.zip), extraia numa pasta e abra o `Captura.exe`.
+   Ele vai para a bandeja, perto do relógio.
 2. Aperte **Print Screen** (ou **Ctrl + Alt + S**) e arraste sobre a área que quer capturar.
 3. Cole onde quiser, ou arraste a miniatura do canto.
 
 > [!TIP]
-> Nas **Configurações** (botão direito no ícone da bandeja) dá para marcar **Iniciar com o Windows**.
+> Nas **Configurações** (botão direito no ícone da bandeja, ou abrindo o Captura de novo) dá para
+> marcar **Iniciar com o Windows**.
 
 ## ⌨️ Atalhos
 
@@ -96,7 +97,8 @@ taxa do seu monitor.
 | Abrir a imagem | Clique na miniatura |
 | Levar para outro programa | Arraste a miniatura |
 | Dispensar a miniatura | Botão direito nela |
-| Configurações e sair | Botão direito no ícone da bandeja |
+| Configurações | Botão direito no ícone da bandeja, ou abra o Captura de novo |
+| Sair | Botão direito no ícone da bandeja → Sair |
 
 **Win + Print Screen** e **Alt + Print Screen** continuam com o Windows.
 
@@ -149,8 +151,12 @@ taxa do seu monitor.
 | Animação de entrada e de saída | Voo suave · Deslizar para a direita |
 | Salvar cada captura numa pasta | ligado, em `Imagens\Captura` |
 | Iniciar com o Windows | desligado |
+| Tema | o mesmo do Windows (claro ou escuro) |
+| Vidro acrílico e opacidade do fundo | ligado, 30% |
 
-As configurações ficam em `%APPDATA%\Captura\settings.ini`.
+A janela de Configurações é em WinUI 3, no mesmo estilo do Downloader: vidro acrílico, menu lateral e
+cartões. O atalho é gravado pressionando a combinação, e pode usar a tecla **Win**. As configurações
+ficam em `%APPDATA%\Captura\settings.ini`.
 
 ## 🧩 Conflitos com a tecla Print Screen
 
@@ -196,7 +202,7 @@ python scripts/style/spacing.py --check src tests
 | Pasta | O que tem |
 |---|---|
 | `src/Core` | Biblioteca testável: animações, captura e recorte da tela, PNG, área de transferência, GPU, configurações |
-| `src/App` | O aplicativo: bandeja, atalhos, seleção, miniatura, janela de configurações |
+| `src/App` | O aplicativo: bandeja, atalhos, seleção, miniatura e a janela de configurações em WinUI 3 |
 | `tests` | Testes de unidade, que também rodam com AddressSanitizer |
 | `build/Cpp.props` | Flags de compilação comuns aos projetos |
 
@@ -217,4 +223,4 @@ publica o release sozinho:
 | `fix: ...`, `perf: ...`, `refactor: ...` | 1.0.**1** |
 | `feat!: ...` ou `BREAKING CHANGE` | **2**.0.0 |
 
-Cada release traz o `Captura.exe`, um `.zip` e o `SHA256SUMS.txt` para conferir os arquivos.
+Cada release traz o `Captura-win-x64.zip` e o `SHA256SUMS.txt` para conferir o arquivo.

@@ -16,6 +16,10 @@ constexpr const wchar_t* KEY_AUTO_SAVE = L"AutoSave";
 constexpr const wchar_t* KEY_ENTRY_ANIMATION = L"EntryAnimation";
 constexpr const wchar_t* KEY_EXIT_ANIMATION = L"ExitAnimation";
 constexpr const wchar_t* KEY_SAVE_FOLDER = L"SaveFolder";
+constexpr const wchar_t* KEY_THEME = L"Theme";
+constexpr const wchar_t* KEY_ACRYLIC = L"Acrylic";
+constexpr const wchar_t* KEY_BACKGROUND_OPACITY = L"BackgroundOpacity";
+constexpr int LAST_THEME = static_cast<int>(AppTheme::Dark);
 constexpr DWORD FOLDER_BUFFER_LENGTH = 32768;
 constexpr UINT ALLOWED_MODIFIERS = MOD_ALT | MOD_CONTROL | MOD_SHIFT | MOD_WIN;
 constexpr UINT MAX_VIRTUAL_KEY = 0xFE;
@@ -60,7 +64,20 @@ std::wstring readText(const std::wstring& file, const wchar_t* key, const std::w
 
 Settings loadSettings()
 {
-    const std::wstring file = settingsFile();
+    return loadSettings(settingsFile());
+}
+
+bool saveSettings(const Settings& settings)
+{
+    if (!ensureFolder(appDataFolder())) {
+        return false;
+    }
+
+    return saveSettings(settings, settingsFile());
+}
+
+Settings loadSettings(const std::wstring& file)
+{
     const Settings defaults;
     Settings settings;
 
@@ -73,6 +90,12 @@ Settings loadSettings()
     settings.entryAnimation = readStyle(file, KEY_ENTRY_ANIMATION, defaults.entryAnimation);
     settings.exitAnimation = readStyle(file, KEY_EXIT_ANIMATION, defaults.exitAnimation);
     settings.saveFolder = readText(file, KEY_SAVE_FOLDER, defaultCaptureFolder());
+    const auto theme = static_cast<int>(readNumber(file, KEY_THEME, static_cast<UINT>(defaults.theme)));
+    settings.theme = static_cast<AppTheme>(std::clamp(theme, 0, LAST_THEME));
+    settings.acrylicEnabled = readNumber(file, KEY_ACRYLIC, defaults.acrylicEnabled) != 0;
+    const auto opacity = static_cast<int>(readNumber(file, KEY_BACKGROUND_OPACITY,
+                                                     static_cast<UINT>(defaults.backgroundOpacity)));
+    settings.backgroundOpacity = std::clamp(opacity, MIN_BACKGROUND_OPACITY, MAX_BACKGROUND_OPACITY);
 
     if (settings.saveFolder.empty()) {
         settings.saveFolder = defaultCaptureFolder();
@@ -81,20 +104,18 @@ Settings loadSettings()
     return settings;
 }
 
-bool saveSettings(const Settings& settings)
+bool saveSettings(const Settings& settings, const std::wstring& file)
 {
-    if (!ensureFolder(appDataFolder())) {
-        return false;
-    }
-
-    const std::wstring file = settingsFile();
     const bool numbersSaved = writeNumber(file, KEY_DISPLAY_SECONDS, static_cast<UINT>(settings.displaySeconds)) &&
                               writeNumber(file, KEY_HOTKEY_MODIFIERS, settings.hotkeyModifiers) &&
                               writeNumber(file, KEY_HOTKEY_KEY, settings.hotkeyKey) &&
                               writeNumber(file, KEY_USE_PRINT_SCREEN, settings.usePrintScreen) &&
                               writeNumber(file, KEY_AUTO_SAVE, settings.autoSave) &&
                               writeInteger(file, KEY_ENTRY_ANIMATION, settings.entryAnimation) &&
-                              writeInteger(file, KEY_EXIT_ANIMATION, settings.exitAnimation);
+                              writeInteger(file, KEY_EXIT_ANIMATION, settings.exitAnimation) &&
+                              writeNumber(file, KEY_THEME, static_cast<UINT>(settings.theme)) &&
+                              writeNumber(file, KEY_ACRYLIC, settings.acrylicEnabled) &&
+                              writeInteger(file, KEY_BACKGROUND_OPACITY, settings.backgroundOpacity);
 
     return numbersSaved &&
            WritePrivateProfileStringW(SECTION, KEY_SAVE_FOLDER, settings.saveFolder.c_str(), file.c_str()) != FALSE;

@@ -7,6 +7,17 @@
     <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
     <WindowsTargetPlatformMinVersion>10.0.19041.0</WindowsTargetPlatformMinVersion>
     <TargetName>Captura</TargetName>
+    <CppWinRTOptimized>true</CppWinRTOptimized>
+    <CppWinRTRootNamespaceAutoMerge>true</CppWinRTRootNamespaceAutoMerge>
+    <MinimalCoreWin>true</MinimalCoreWin>
+    <AppContainerApplication>false</AppContainerApplication>
+    <AppxPackage>false</AppxPackage>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -23,43 +34,69 @@
     <ConfigurationType>Application</ConfigurationType>
     <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
+    <DesktopCompatible>true</DesktopCompatible>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="..\..\build\Cpp.props" />
   <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /bigobj</AdditionalOptions>
+    </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Windows.CppWinRT" Version="2.0.250303.1" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Base" Version="1.8.251216001" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="1.8.260803002" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="1.8.260708001" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="1.8.260803003" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="1.8.260921001" />
+  </ItemGroup>
+  <ItemGroup>
     <ClInclude Include="App.h" />
     <ClInclude Include="AppIcon.h" />
-    <ClInclude Include="AppMessages.h" />
+    <ClInclude Include="Choice.h" />
+    <ClInclude Include="FolderPicker.h" />
+    <ClInclude Include="GlassBackdrop.h" />
     <ClInclude Include="PreviewPopup.h" />
     <ClInclude Include="PrintScreenHook.h" />
     <ClInclude Include="SelectionOverlay.h" />
-    <ClInclude Include="SettingsDialog.h" />
+    <ClInclude Include="SettingsWindow.h" />
+    <ClInclude Include="ShortcutBox.h" />
     <ClInclude Include="ShortcutConflicts.h" />
     <ClInclude Include="Startup.h" />
     <ClInclude Include="TrayIcon.h" />
+    <ClInclude Include="WinRt.h" />
+    <ClInclude Include="WindowStyle.h" />
+    <ClInclude Include="XamlApp.h" />
+    <ClInclude Include="XamlLoader.h" />
     <ClInclude Include="resource.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="App.cpp" />
     <ClCompile Include="AppIcon.cpp" />
+    <ClCompile Include="FolderPicker.cpp" />
+    <ClCompile Include="GlassBackdrop.cpp" />
     <ClCompile Include="PreviewPopup.cpp" />
     <ClCompile Include="PrintScreenHook.cpp" />
     <ClCompile Include="SelectionOverlay.cpp" />
-    <ClCompile Include="SettingsDialog.cpp" />
+    <ClCompile Include="SettingsWindow.cpp" />
+    <ClCompile Include="ShortcutBox.cpp" />
     <ClCompile Include="ShortcutConflicts.cpp" />
     <ClCompile Include="Startup.cpp" />
     <ClCompile Include="TrayIcon.cpp" />
+    <ClCompile Include="WindowStyle.cpp" />
+    <ClCompile Include="XamlApp.cpp" />
+    <ClCompile Include="XamlLoader.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Captura.rc" />
     <Manifest Include="Captura.manifest" />
     <Image Include="Captura.ico" />
+    <None Include="Ui\SettingsWindow.xaml" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Core\Core.vcxproj">

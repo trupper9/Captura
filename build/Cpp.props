@@ -54,7 +54,7 @@
       <DataExecutionPrevention>true</DataExecutionPrevention>
       <CETCompat>true</CETCompat>
       <AdditionalOptions>/guard:cf /HIGHENTROPYVA %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>comctl32.lib;d2d1.lib;d3d11.lib;dcomp.lib;dwmapi.lib;dwrite.lib;dxguid.lib;ole32.lib;shcore.lib;shell32.lib;shlwapi.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>advapi32.lib;gdi32.lib;user32.lib;comctl32.lib;d2d1.lib;d3d11.lib;dcomp.lib;dwmapi.lib;dwrite.lib;dxguid.lib;ole32.lib;shcore.lib;shell32.lib;shlwapi.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Link Condition="'$(Configuration)' == 'Release'">
       <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>

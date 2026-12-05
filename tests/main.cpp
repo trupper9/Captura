@@ -9,7 +9,9 @@ TestList allTests()
 {
     TestList tests;
 
-    for (const TestList& group : {animationTests(), popupMotionTests(), hotkeyTests(), screenCaptureTests()}) {
+    const auto groups = {animationTests(), popupMotionTests(), hotkeyTests(), screenCaptureTests(), settingsTests()};
+
+    for (const TestList& group : groups) {
         tests.insert(tests.end(), group.begin(), group.end());
     }
 

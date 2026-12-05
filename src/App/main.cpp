@@ -1,7 +1,7 @@
-#include <windows.h>
-#include <commctrl.h>
-
 #include "App.h"
+#include "Win32Handles.h"
+#include "WinRt.h"
+#include "XamlApp.h"
 
 namespace {
 
@@ -22,30 +22,44 @@ private:
     bool m_isFirst{};
 };
 
+// Opening Captura again (from the Start menu, for example) shows the settings of the running copy.
+void showRunningInstance()
+{
+    const HWND running = FindWindowW(APP_WINDOW_CLASS, nullptr);
+
+    if (running == nullptr) {
+        return;
+    }
+
+    // This process got the user's click, so it may hand the foreground to the running copy.
+    DWORD processId{};
+    GetWindowThreadProcessId(running, &processId);
+    AllowSetForegroundWindow(processId);
+    PostMessageW(running, RegisterWindowMessageW(SHOW_SETTINGS_MESSAGE), 0, 0);
 }
 
-int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
+}
+
+int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 {
+    // Takes the current folder out of the DLL search: a DLL planted there is never loaded.
+    SetDllDirectoryW(L"");
     const SingleInstanceLock lock;
 
     if (!lock.isFirst()) {
+        showRunningInstance();
         return 0;
     }
 
+    // Drag and drop needs OLE; WinUI needs the same single-threaded apartment.
     const OleScope ole;
 
     if (!ole.ok()) {
         return 1;
     }
 
-    INITCOMMONCONTROLSEX controls{sizeof(controls), ICC_HOTKEY_CLASS | ICC_UPDOWN_CLASS | ICC_STANDARD_CLASSES};
-    InitCommonControlsEx(&controls);
+    winrt::init_apartment(winrt::apartment_type::single_threaded);
+    winrt::Microsoft::UI::Xaml::Application::Start([](auto&&) { winrt::make<XamlApp>(); });
 
-    App app(instance);
-
-    if (!app.initialize()) {
-        return 1;
-    }
-
-    return app.run();
+    return 0;
 }
