@@ -12,7 +12,7 @@ C++20 · WinUI 3 · Direct2D · DirectComposition
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C)
 
-[**⬇ Baixar o Captura**](https://github.com/trupper9/Captura/releases/latest/download/Captura-win-x64.zip)
+[**⬇ Baixar o instalador**](https://github.com/trupper9/Captura/releases/latest/download/CapturaApp-win-Setup.exe)
 &nbsp;·&nbsp;
 [Todas as versões](https://github.com/trupper9/Captura/releases)
 
@@ -79,14 +79,18 @@ taxa do seu monitor.
 
 ## 🚀 Começando
 
-1. Baixe o [**Captura-win-x64.zip**](https://github.com/trupper9/Captura/releases/latest/download/Captura-win-x64.zip), extraia numa pasta e abra o `Captura.exe`.
-   Ele vai para a bandeja, perto do relógio.
+1. Baixe e abra o [**CapturaApp-win-Setup.exe**](https://github.com/trupper9/Captura/releases/latest/download/CapturaApp-win-Setup.exe). Ele instala em segundos, sem pedir
+   administrador, cria o atalho no menu Iniciar e abre o Captura na bandeja, perto do relógio.
 2. Aperte **Print Screen** (ou **Ctrl + Alt + S**) e arraste sobre a área que quer capturar.
 3. Cole onde quiser, ou arraste a miniatura do canto.
 
 > [!TIP]
 > Nas **Configurações** (botão direito no ícone da bandeja, ou abrindo o Captura de novo) dá para
 > marcar **Iniciar com o Windows**.
+
+Prefere sem instalar? Use o [**CapturaApp-win-Portable.zip**](https://github.com/trupper9/Captura/releases/latest/download/CapturaApp-win-Portable.zip):
+extraia numa pasta e abra o `Captura.exe`. Para desinstalar, use **Configurações do Windows →
+Aplicativos → Aplicativos instalados → Captura**; as suas configurações e capturas salvas ficam.
 
 ## ⌨️ Atalhos
 
@@ -205,6 +209,7 @@ python scripts/style/spacing.py --check src tests
 | `src/App` | O aplicativo: bandeja, atalhos, seleção, miniatura e a janela de configurações em WinUI 3 |
 | `tests` | Testes de unidade, que também rodam com AddressSanitizer |
 | `build/Cpp.props` | Flags de compilação comuns aos projetos |
+| `third_party/velopack` | Biblioteca do instalador e das atualizações ([Velopack](https://velopack.io), licença MIT) |
 
 As animações são dados: cada uma é uma receita de trilhas (posição, escala, giro e transparência) em
 `src/Core/PopupMotion.cpp`, executada pelo compositor do Windows.
@@ -223,4 +228,6 @@ publica o release sozinho:
 | `fix: ...`, `perf: ...`, `refactor: ...` | 1.0.**1** |
 | `feat!: ...` ou `BREAKING CHANGE` | **2**.0.0 |
 
-Cada release traz o `Captura-win-x64.zip` e o `SHA256SUMS.txt` para conferir o arquivo.
+Cada release traz o instalador (`CapturaApp-win-Setup.exe`), a versão portátil
+(`CapturaApp-win-Portable.zip`), os pacotes de atualização e o `SHA256SUMS.txt` para conferir os
+arquivos. O instalador é gerado pelo [Velopack](https://velopack.io).

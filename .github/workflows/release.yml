@@ -2,7 +2,7 @@ name: Build and release
 
 # Every push and pull request builds the app and runs the tests. On main, when the commits since the
 # last tag need a new version (Conventional Commits: feat, fix, perf, refactor, or "!" for a breaking
-# change), it also creates the version tag and publishes a GitHub release with the tested build.
+# change), it also publishes the release with the installer, the tag included.
 on:
   push:
     branches: ["main"]
@@ -57,40 +57,42 @@ jobs:
         shell: pwsh
         run: ./scripts/build.ps1 -Configuration Debug -Sanitize -Test
 
-      - name: Package
-        if: steps.plan.outputs.version != ''
-        shell: pwsh
-        run: ./scripts/package.ps1
-
       - name: Keep the tested build
         if: steps.plan.outputs.version != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
           path: |
-            dist
+            bin/x64/Release
+            !bin/x64/Release/*.pdb
+            !bin/x64/Release/*.lib
             release-notes.md
           retention-days: 1
 
+  # Packs exactly the tested build with Velopack (Setup.exe, portable zip, full and delta packages) and
+  # publishes the release; the installed app looks for new versions there.
   release:
     needs: build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.version != ''
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Velopack (the same version as the library in third_party/velopack)
+        run: dotnet tool install -g vpk --version 1.2.161
+
       - name: Download the tested build
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release
 
-      - name: Create the tag and the release
+      - name: Pack and publish
+        shell: pwsh
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.build.outputs.version }}
-        run: |
-          gh release create "v$VERSION" dist/* \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "Captura $VERSION" \
-            --notes-file release-notes.md
+        run: ./scripts/pack.ps1 -Version $env:VERSION -NotesPath release-notes.md -Upload
