@@ -174,8 +174,15 @@ cmake --build build --config Release
 ctest --test-dir build -C Release
 ```
 
-O executável fica em `build\Release\Captura.exe`. O build usa `/W4 /WX` (nenhum aviso é aceito) e as
-proteções `/sdl`, `/guard:cf`, ASLR e DEP. Para rodar os testes com AddressSanitizer:
+O executável fica em `build\Release\Captura.exe`. O CI também confere as regras de código antes de
+compilar (nenhum `else` nem ternário, e linhas em branco entre os blocos):
+
+```powershell
+python scripts/style/no_else.py src tests
+python scripts/style/spacing.py --check src tests
+```
+
+O build usa `/W4 /WX` (nenhum aviso é aceito) e as proteções `/sdl`, `/guard:cf`, ASLR e DEP. Para rodar os testes com AddressSanitizer:
 
 ```powershell
 cmake -S . -B build-asan -A x64 -DPROJECT_SANITIZERS=ON
