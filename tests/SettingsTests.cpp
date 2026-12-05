@@ -47,6 +47,7 @@ void savedSettingsComeBackTheSame(TestContext& context)
     settings.hotkeyModifiers = MOD_WIN | MOD_SHIFT;
     settings.hotkeyKey = 'Q';
     settings.saveFolder = L"D:\\Prints";
+    settings.checkUpdates = false;
 
     context.check(saveSettings(settings, file.path()), "the file is written");
     const Settings loaded = loadSettings(file.path());
@@ -56,6 +57,7 @@ void savedSettingsComeBackTheSame(TestContext& context)
     context.check(loaded.displaySeconds == CHANGED_SECONDS, "seconds");
     context.check(loaded.hotkeyModifiers == (MOD_WIN | MOD_SHIFT) && loaded.hotkeyKey == 'Q', "shortcut with Win");
     context.check(loaded.saveFolder == L"D:\\Prints", "folder");
+    context.check(!loaded.checkUpdates, "automatic update checks");
 }
 
 void missingFileGivesTheDefaults(TestContext& context)
@@ -67,6 +69,7 @@ void missingFileGivesTheDefaults(TestContext& context)
     context.check(loaded.acrylicEnabled == defaults.acrylicEnabled, "acrylic");
     context.check(loaded.backgroundOpacity == DEFAULT_BACKGROUND_OPACITY, "opacity");
     context.check(loaded.displaySeconds == DEFAULT_DISPLAY_SECONDS, "seconds");
+    context.check(loaded.checkUpdates, "automatic update checks start on");
 }
 
 void valuesOutOfRangeAreClamped(TestContext& context)

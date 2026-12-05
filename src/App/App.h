@@ -12,6 +12,7 @@
 #include "SettingsWindow.h"
 #include "Settings.h"
 #include "TrayIcon.h"
+#include "UpdateController.h"
 
 // Class of the hidden window, so a second launch can find the running app.
 constexpr const wchar_t* APP_WINDOW_CLASS = L"Captura.App";
@@ -43,6 +44,8 @@ private:
     void executeMenuCommand(UINT command);
     void openSettings();
     void applySettings(const SettingsChoice& choice);
+    void startUpdateChecks();
+    void onNoticeClicked();
     void onSettingsClosed();
     void openCaptureFolder();
     void exitApp();
@@ -69,6 +72,8 @@ private:
     std::function<void()> m_exitApplication;
     HICON m_windowIcon{};
     std::unique_ptr<SettingsWindow> m_settingsWindow;
+    std::unique_ptr<UpdateController> m_updates;
+    bool m_isUpdateNoticeShown{};
 };
 
 #endif

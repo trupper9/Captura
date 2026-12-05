@@ -29,6 +29,7 @@ struct Settings {
     AppTheme theme = AppTheme::System;
     bool acrylicEnabled = true;
     int backgroundOpacity = DEFAULT_BACKGROUND_OPACITY;
+    bool checkUpdates = true;  // look for new versions on GitHub by itself
 };
 
 // Read from and written to %APPDATA%\Captura\settings.ini.

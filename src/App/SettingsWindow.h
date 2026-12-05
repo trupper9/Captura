@@ -9,6 +9,7 @@
 #include "GlassBackdrop.h"
 #include "Settings.h"
 #include "ShortcutBox.h"
+#include "UpdateController.h"
 #include "WinRt.h"
 
 struct SettingsChoice {
@@ -20,6 +21,8 @@ struct SettingsWindowCallbacks {
     std::function<void(const SettingsChoice& choice)> saved;
     std::function<void()> closed;                              // after Save, Cancel or the X button
     std::function<void(int entryStyle, int exitStyle)> preview;  // RANDOM_MOTION_STYLE allowed
+    std::function<void()> checkUpdates;
+    std::function<void()> installUpdate;
 };
 
 // Settings window in WinUI 3, in the same style as the Downloader: own title bar, glass background,
@@ -30,6 +33,8 @@ public:
     ~SettingsWindow();
 
     void present();
+    void openPage(std::wstring_view page);
+    void showUpdateStatus(const UpdateStatus& status);
 
 private:
     template <typename Element>

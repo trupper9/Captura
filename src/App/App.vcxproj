@@ -71,6 +71,8 @@
     <ClInclude Include="ShortcutConflicts.h" />
     <ClInclude Include="Startup.h" />
     <ClInclude Include="TrayIcon.h" />
+    <ClInclude Include="UpdateController.h" />
+    <ClInclude Include="Updater.h" />
     <ClInclude Include="WinRt.h" />
     <ClInclude Include="WindowStyle.h" />
     <ClInclude Include="XamlApp.h" />
@@ -91,6 +93,8 @@
     <ClCompile Include="ShortcutConflicts.cpp" />
     <ClCompile Include="Startup.cpp" />
     <ClCompile Include="TrayIcon.cpp" />
+    <ClCompile Include="UpdateController.cpp" />
+    <ClCompile Include="Updater.cpp" />
     <ClCompile Include="WindowStyle.cpp" />
     <ClCompile Include="XamlApp.cpp" />
     <ClCompile Include="XamlLoader.cpp" />
