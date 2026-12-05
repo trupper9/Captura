@@ -2,7 +2,7 @@
 # with the SHA-256 of each one. File names have no version, so the README can link to
 # releases/latest/download/<name> and the link never changes.
 param(
-    [string]$BuildFolder = 'build/Release',
+    [string]$BuildFolder = 'bin/x64/Release',
     [string]$OutputFolder = 'dist'
 )
 

@@ -44,18 +44,18 @@ jobs:
         shell: pwsh
         run: ./scripts/plan-release.ps1 -NotesPath release-notes.md
 
-      - name: Build
+      - name: Build and test
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ steps.plan.outputs.version }}
         run: |
           $version = '0.0.0'
           if ($env:RELEASE_VERSION) { $version = $env:RELEASE_VERSION }
-          cmake -S . -B build -A x64 "-DCAPTURA_VERSION=$version"
-          cmake --build build --config Release
+          ./scripts/build.ps1 -Version $version -Test
 
-      - name: Test
-        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Test under AddressSanitizer
+        shell: pwsh
+        run: ./scripts/build.ps1 -Configuration Debug -Sanitize -Test
 
       - name: Package
         if: steps.plan.outputs.version != ''

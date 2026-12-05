@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Build settings shared by every C++ project (imported after Microsoft.Cpp.props). -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <!-- The release workflow passes the version (/p:AppVersion=1.2.3); local builds are 0.0.0. -->
+    <AppVersion Condition="'$(AppVersion)' == ''">0.0.0</AppVersion>
+    <AppVersionMajor>$(AppVersion.Split('.')[0])</AppVersionMajor>
+    <AppVersionMinor>$(AppVersion.Split('.')[1])</AppVersionMinor>
+    <AppVersionPatch>$(AppVersion.Split('.')[2])</AppVersionPatch>
+    <OutDir>$(MSBuildThisFileDirectory)..\bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)..\obj\$(Platform)\$(Configuration)\$(MSBuildProjectName)\</IntDir>
+    <!-- AddressSanitizer for the memory check (scripts/build.ps1 -Sanitize). -->
+    <EnableASAN Condition="'$(Sanitize)' == 'true'">true</EnableASAN>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <WarningLevel>Level4</WarningLevel>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <ConformanceMode>true</ConformanceMode>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
+      <TreatAngleIncludeAsExternal>true</TreatAngleIncludeAsExternal>
+      <AdditionalOptions>/utf-8 /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;UNICODE;_UNICODE;_WIN32_WINNT=0x0A00;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\src\Core;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- Static C runtime: the executable needs no Visual C++ redistributable. -->
+      <RuntimeLibrary Condition="'$(Configuration)' == 'Debug'">MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)' == 'Release'">MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+    <ClCompile Condition="'$(Configuration)' == 'Debug'">
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Condition="'$(Configuration)' == 'Release'">
+      <Optimization>MaxSpeed</Optimization>
+      <WholeProgramOptimization>true</WholeProgramOptimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <!-- Hardening: extra SDL checks, Control Flow Guard, shadow stack (CET), ASLR and DEP. -->
+    <ClCompile>
+      <SDLCheck>true</SDLCheck>
+      <ControlFlowGuard>Guard</ControlFlowGuard>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+    </ClCompile>
+    <Lib Condition="'$(Configuration)' == 'Release'">
+      <LinkTimeCodeGeneration>true</LinkTimeCodeGeneration>
+    </Lib>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <RandomizedBaseAddress>true</RandomizedBaseAddress>
+      <DataExecutionPrevention>true</DataExecutionPrevention>
+      <CETCompat>true</CETCompat>
+      <AdditionalOptions>/guard:cf /HIGHENTROPYVA %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalDependencies>comctl32.lib;d2d1.lib;d3d11.lib;dcomp.lib;dwmapi.lib;dwrite.lib;dxguid.lib;ole32.lib;shcore.lib;shell32.lib;shlwapi.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <Link Condition="'$(Configuration)' == 'Release'">
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+    <Link Condition="'$(EnableASAN)' == 'true'">
+      <!-- ASan cannot use incremental linking; without this the linker warns on every build. -->
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>/INCREMENTAL:NO %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+    <ResourceCompile>
+      <PreprocessorDefinitions>CAPTURA_VERSION_MAJOR=$(AppVersionMajor);CAPTURA_VERSION_MINOR=$(AppVersionMinor);CAPTURA_VERSION_PATCH=$(AppVersionPatch);CAPTURA_VERSION_TEXT=\"$(AppVersion)\";%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+</Project>
