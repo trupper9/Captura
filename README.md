@@ -166,27 +166,26 @@ verificar:
 
 ## 🛠️ Compilando
 
-Precisa do **Visual Studio 2022 ou 2026** (com C++ para desktop) e do **CMake 3.25+**.
+Precisa do **Visual Studio 2022 ou 2026** com a carga de trabalho *Desenvolvimento para desktop com C++*.
+Abra o `Captura.sln` no Visual Studio ou compile pelo terminal:
 
 ```powershell
-cmake -S . -B build -A x64
-cmake --build build --config Release
-ctest --test-dir build -C Release
+pwsh scripts/build.ps1 -Test
 ```
 
-O executável fica em `build\Release\Captura.exe`. O CI também confere as regras de código antes de
-compilar (nenhum `else` nem ternário, e linhas em branco entre os blocos):
+O executável fica em `bin\x64\Release\Captura.exe`. O build usa `/W4 /WX` (nenhum aviso é aceito) e as
+proteções `/sdl`, `/guard:cf`, CET, ASLR e DEP. Para rodar os testes com AddressSanitizer:
+
+```powershell
+pwsh scripts/build.ps1 -Configuration Debug -Sanitize -Test
+```
+
+O CI também confere as regras de código antes de compilar (nenhum `else` nem ternário, e linhas em
+branco entre os blocos):
 
 ```powershell
 python scripts/style/no_else.py src tests
 python scripts/style/spacing.py --check src tests
-```
-
-O build usa `/W4 /WX` (nenhum aviso é aceito) e as proteções `/sdl`, `/guard:cf`, ASLR e DEP. Para rodar os testes com AddressSanitizer:
-
-```powershell
-cmake -S . -B build-asan -A x64 -DPROJECT_SANITIZERS=ON
-cmake --build build-asan --config Debug --target CapturaTests
 ```
 
 <details>
@@ -194,17 +193,15 @@ cmake --build build-asan --config Debug --target CapturaTests
 
 <br>
 
-| Parte | Arquivos |
+| Pasta | O que tem |
 |---|---|
-| Bandeja, atalhos e o ciclo capturar → selecionar → mostrar | `App`, `TrayIcon`, `PrintScreenHook` |
-| Tela congelada e seleção (GPU) | `ScreenCapture`, `SelectionOverlay` |
-| Miniatura, moldura e animações | `PreviewPopup`, `PopupMotion`, `Animation` |
-| GPU compartilhada | `GpuContext`, `Surfaces` |
-| Área de transferência e PNG | `Clipboard`, `ImageFile`, `SaveQueue` |
-| Configurações | `Settings`, `SettingsDialog`, `Startup`, `ShortcutConflicts` |
+| `src/Core` | Biblioteca testável: animações, captura e recorte da tela, PNG, área de transferência, GPU, configurações |
+| `src/App` | O aplicativo: bandeja, atalhos, seleção, miniatura, janela de configurações |
+| `tests` | Testes de unidade, que também rodam com AddressSanitizer |
+| `build/Cpp.props` | Flags de compilação comuns aos projetos |
 
 As animações são dados: cada uma é uma receita de trilhas (posição, escala, giro e transparência) em
-`src/PopupMotion.cpp`, executada pelo compositor do Windows.
+`src/Core/PopupMotion.cpp`, executada pelo compositor do Windows.
 
 </details>
 

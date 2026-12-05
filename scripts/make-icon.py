@@ -1,5 +1,5 @@
 """Draws the Captura icon (blue rounded square with four white corner marks, the same design the tray icon
-draws at runtime) and writes res/Captura.ico and docs/media/icon.png.
+draws at runtime) and writes src/App/Captura.ico and docs/media/icon.png.
 
 Usage: python scripts/make-icon.py
 """
@@ -114,7 +114,7 @@ def encode_ico(images):
 
 def main():
     images = [(size, encode_png(render(size), size)) for size in ICON_SIZES]
-    (ROOT / "res" / "Captura.ico").write_bytes(encode_ico(images))
+    (ROOT / "src" / "App" / "Captura.ico").write_bytes(encode_ico(images))
 
     logo = dict(images)[LOGO_SIZE]
     media = ROOT / "docs" / "media"

@@ -1,5 +1,8 @@
-build/
-build-asan/
+bin/
+obj/
+packages/
+artifacts/
 dist/
 release-notes.md
 .vs/
+*.user

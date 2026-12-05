@@ -3,7 +3,14 @@
 #include <windows.h>
 #include <commctrl.h>
 #include "resource.h"
-#include "Version.h"
+
+// The version comes from build/Cpp.props (/p:AppVersion=1.2.3).
+#ifndef CAPTURA_VERSION_MAJOR
+#define CAPTURA_VERSION_MAJOR 0
+#define CAPTURA_VERSION_MINOR 0
+#define CAPTURA_VERSION_PATCH 0
+#define CAPTURA_VERSION_TEXT "0.0.0"
+#endif
 
 IDI_APP ICON "Captura.ico"
 
