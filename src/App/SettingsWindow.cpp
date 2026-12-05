@@ -29,7 +29,9 @@ constexpr int WINDOW_HEIGHT = 620;
 constexpr int FIRST_SHOW_FRAMES = 3;
 constexpr int TEST_HOTKEY_ID = 0xBFFF;
 constexpr std::wstring_view PAGE_PREFIX = L"Page";
-constexpr std::array<std::wstring_view, 5> PAGES{L"General", L"Animations", L"Files", L"Conflicts", L"Appearance"};
+constexpr std::array<std::wstring_view, 6> PAGES{L"General", L"Animations", L"Files", L"Conflicts", L"Appearance",
+                                                 L"Updates"};
+constexpr double FULL_PERCENT = 100.0;
 
 void setCloaked(HWND window, bool cloaked)
 {
@@ -175,6 +177,18 @@ void SettingsWindow::bindControls()
     element<Controls::ToggleSwitch>(L"AutoSaveSwitch").Toggled([this](auto&&, auto&&) { updateFolderRow(); });
     element<Controls::Button>(L"OpenWindowsSettings").Click([](auto&&, auto&&) { openWindowsKeyboardSettings(); });
     element<Controls::Button>(L"RecheckConflicts").Click([this](auto&&, auto&&) { refreshConflicts(); });
+    element<Controls::Button>(L"CheckUpdatesNow").Click([this](auto&&, auto&&) {
+        if (m_callbacks.checkUpdates) {
+            m_callbacks.checkUpdates();
+        }
+    });
+
+    element<Controls::Button>(L"InstallUpdate").Click([this](auto&&, auto&&) {
+        if (m_callbacks.installUpdate) {
+            m_callbacks.installUpdate();
+        }
+    });
+
     element<Controls::Button>(L"PreviewButton").Click([this](auto&&, auto&&) {
         if (m_callbacks.preview) {
             m_callbacks.preview(m_entry.get(), m_exit.get());
@@ -200,6 +214,7 @@ void SettingsWindow::loadValues(const SettingsChoice& current)
     m_theme.set(settings.theme);
     element<Controls::ToggleSwitch>(L"AcrylicSwitch").IsOn(settings.acrylicEnabled);
     element<Controls::Slider>(L"OpacitySlider").Value(settings.backgroundOpacity);
+    element<Controls::ToggleSwitch>(L"CheckUpdatesSwitch").IsOn(settings.checkUpdates);
     updateFolderRow();
     updateOpacityText();
     refreshConflicts();
@@ -211,6 +226,33 @@ void SettingsWindow::showPage(std::wstring_view page)
         const std::wstring pageName = std::wstring(PAGE_PREFIX) + std::wstring(name);
         element<Xaml::UIElement>(pageName).Visibility(visibleWhen(name == page));
     }
+}
+
+// Selecting the item shows the page through the SelectionChanged handler.
+void SettingsWindow::openPage(std::wstring_view page)
+{
+    if (page != L"Updates") {
+        return;
+    }
+
+    const auto item = element<Controls::NavigationViewItem>(L"UpdatesNavItem");
+    element<Controls::NavigationView>(L"SettingsNav").SelectedItem(item);
+}
+
+void SettingsWindow::showUpdateStatus(const UpdateStatus& status)
+{
+    const std::wstring version = std::format(L"Versão atual: {}", status.currentVersion);
+    element<Controls::TextBlock>(L"VersionText").Text(winrt::hstring(version));
+    element<Controls::TextBlock>(L"UpdateStatusText").Text(winrt::hstring(status.message));
+    element<Controls::Button>(L"CheckUpdatesNow").IsEnabled(!status.isBusy);
+
+    const Controls::Button install = element<Controls::Button>(L"InstallUpdate");
+    install.Visibility(visibleWhen(!status.availableVersion.empty()));
+    install.IsEnabled(!status.isBusy);
+
+    const Controls::ProgressBar progress = element<Controls::ProgressBar>(L"UpdateProgress");
+    progress.Visibility(visibleWhen(status.percent >= 0));
+    progress.Value(std::clamp(static_cast<double>(status.percent), 0.0, FULL_PERCENT));
 }
 
 void SettingsWindow::refreshConflicts()
@@ -280,6 +322,7 @@ void SettingsWindow::save()
     settings.exitAnimation = m_exit.get();
     settings.autoSave = element<Controls::ToggleSwitch>(L"AutoSaveSwitch").IsOn();
     settings.saveFolder = std::wstring(element<Controls::TextBox>(L"FolderBox").Text());
+    settings.checkUpdates = element<Controls::ToggleSwitch>(L"CheckUpdatesSwitch").IsOn();
     choice.startWithWindows = element<Controls::ToggleSwitch>(L"StartupSwitch").IsOn();
 
     if (!isHotkeyFree(windowHandle(m_window), settings.hotkeyModifiers, settings.hotkeyKey)) {

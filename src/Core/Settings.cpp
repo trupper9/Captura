@@ -19,6 +19,7 @@ constexpr const wchar_t* KEY_SAVE_FOLDER = L"SaveFolder";
 constexpr const wchar_t* KEY_THEME = L"Theme";
 constexpr const wchar_t* KEY_ACRYLIC = L"Acrylic";
 constexpr const wchar_t* KEY_BACKGROUND_OPACITY = L"BackgroundOpacity";
+constexpr const wchar_t* KEY_CHECK_UPDATES = L"CheckUpdates";
 constexpr int LAST_THEME = static_cast<int>(AppTheme::Dark);
 constexpr DWORD FOLDER_BUFFER_LENGTH = 32768;
 constexpr UINT ALLOWED_MODIFIERS = MOD_ALT | MOD_CONTROL | MOD_SHIFT | MOD_WIN;
@@ -96,6 +97,7 @@ Settings loadSettings(const std::wstring& file)
     const auto opacity = static_cast<int>(readNumber(file, KEY_BACKGROUND_OPACITY,
                                                      static_cast<UINT>(defaults.backgroundOpacity)));
     settings.backgroundOpacity = std::clamp(opacity, MIN_BACKGROUND_OPACITY, MAX_BACKGROUND_OPACITY);
+    settings.checkUpdates = readNumber(file, KEY_CHECK_UPDATES, defaults.checkUpdates) != 0;
 
     if (settings.saveFolder.empty()) {
         settings.saveFolder = defaultCaptureFolder();
@@ -115,7 +117,8 @@ bool saveSettings(const Settings& settings, const std::wstring& file)
                               writeInteger(file, KEY_EXIT_ANIMATION, settings.exitAnimation) &&
                               writeNumber(file, KEY_THEME, static_cast<UINT>(settings.theme)) &&
                               writeNumber(file, KEY_ACRYLIC, settings.acrylicEnabled) &&
-                              writeInteger(file, KEY_BACKGROUND_OPACITY, settings.backgroundOpacity);
+                              writeInteger(file, KEY_BACKGROUND_OPACITY, settings.backgroundOpacity) &&
+                              writeNumber(file, KEY_CHECK_UPDATES, settings.checkUpdates);
 
     return numbersSaved &&
            WritePrivateProfileStringW(SECTION, KEY_SAVE_FOLDER, settings.saveFolder.c_str(), file.c_str()) != FALSE;

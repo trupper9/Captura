@@ -1,5 +1,6 @@
 #include "App.h"
 
+#include <format>
 #include <utility>
 
 #include <windows.h>
@@ -109,8 +110,28 @@ bool App::initialize()
 
     applyInputBindings();
     warnAboutPrintScreenConflicts();
+    startUpdateChecks();
 
     return true;
+}
+
+void App::startUpdateChecks()
+{
+    UpdateCallbacks callbacks;
+    callbacks.changed = [this](const UpdateStatus& status) {
+        if (m_settingsWindow) {
+            m_settingsWindow->showUpdateStatus(status);
+        }
+    };
+
+    callbacks.found = [this](const std::wstring& version) {
+        m_isUpdateNoticeShown = true;
+        m_tray.showNotice(std::format(L"Captura {} disponível", version), L"Clique aqui para atualizar.");
+    };
+
+    callbacks.readyToRestart = [this] { exitApp(); };
+    m_updates = std::make_unique<UpdateController>(std::move(callbacks));
+    m_updates->start(m_settings.checkUpdates);
 }
 
 // Our hook wins the key over the Windows Snipping Tool, but another capture app may win over us.
@@ -364,8 +385,31 @@ void App::onTrayEvent(WPARAM wParam, LPARAM lParam)
         showTrayMenu(POINT{GET_X_LPARAM(wParam), GET_Y_LPARAM(wParam)});
 
         return;
+    case NIN_BALLOONUSERCLICK:
+        onNoticeClicked();
+
+        return;
+    case NIN_BALLOONTIMEOUT:
+        m_isUpdateNoticeShown = false;
+
+        return;
     default:
         return;
+    }
+}
+
+// Only the "new version" notice leads somewhere: the updates page of the settings window.
+void App::onNoticeClicked()
+{
+    if (!m_isUpdateNoticeShown) {
+        return;
+    }
+
+    m_isUpdateNoticeShown = false;
+    openSettings();
+
+    if (m_settingsWindow) {
+        m_settingsWindow->openPage(L"Updates");
     }
 }
 
@@ -426,10 +470,13 @@ void App::openSettings()
     callbacks.saved = [this](const SettingsChoice& choice) { applySettings(choice); };
     callbacks.closed = [this] { onSettingsClosed(); };
     callbacks.preview = [this](int entryStyle, int exitStyle) { startPreview(entryStyle, exitStyle); };
+    callbacks.checkUpdates = [this] { m_updates->checkNow(true); };
+    callbacks.installUpdate = [this] { m_updates->install(); };
     const SettingsChoice current{m_settings, isStartupEnabled()};
 
     try {
         m_settingsWindow = std::make_unique<SettingsWindow>(m_windowIcon, current, std::move(callbacks));
+        m_settingsWindow->showUpdateStatus(m_updates->status());
         m_settingsWindow->present();
     } catch (const winrt::hresult_error& error) {
         m_tray.showNotice(APP_NAME, L"Não foi possível abrir as Configurações: " + std::wstring(error.message()));
@@ -439,6 +486,7 @@ void App::openSettings()
 void App::applySettings(const SettingsChoice& choice)
 {
     m_settings = choice.settings;
+    m_updates->setAutomatic(m_settings.checkUpdates);
     m_tray.setTip(trayTip());
 
     if (!saveSettings(m_settings)) {
@@ -472,6 +520,7 @@ void App::openCaptureFolder()
 void App::exitApp()
 {
     m_settingsWindow.reset();
+    m_updates.reset();
     m_overlay.reset();
     m_popup.reset();
     releaseInputBindings();

@@ -88,6 +88,10 @@ taxa do seu monitor.
 > Nas **Configurações** (botão direito no ícone da bandeja, ou abrindo o Captura de novo) dá para
 > marcar **Iniciar com o Windows**.
 
+A versão instalada **se atualiza sozinha**: ao abrir e a cada 6 horas o Captura procura uma versão nova no
+GitHub e avisa com um balão na bandeja. Um clique no aviso (ou em **Configurações → Atualizações**) baixa
+só o que mudou e reinicia o Captura na versão nova.
+
 Prefere sem instalar? Use o [**CapturaApp-win-Portable.zip**](https://github.com/trupper9/Captura/releases/latest/download/CapturaApp-win-Portable.zip):
 extraia numa pasta e abra o `Captura.exe`. Para desinstalar, use **Configurações do Windows →
 Aplicativos → Aplicativos instalados → Captura**; as suas configurações e capturas salvas ficam.
@@ -157,6 +161,7 @@ Aplicativos → Aplicativos instalados → Captura**; as suas configurações e 
 | Iniciar com o Windows | desligado |
 | Tema | o mesmo do Windows (claro ou escuro) |
 | Vidro acrílico e opacidade do fundo | ligado, 30% |
+| Procurar atualizações sozinho | ligado |
 
 A janela de Configurações é em WinUI 3, no mesmo estilo do Downloader: vidro acrílico, menu lateral e
 cartões. O atalho é gravado pressionando a combinação, e pode usar a tecla **Win**. As configurações
