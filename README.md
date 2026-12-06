@@ -1,202 +1,207 @@
 <div align="center">
 
-<img src="docs/media/icon.png" alt="Ícone do Captura" width="96">
+<img src="docs/media/icon.png" alt="Captura icon" width="96">
 
 # Captura
 
-**Prints rápidos para Windows: aperte Print Screen, escolha a área e pronto.**<br>
+**Quick screenshots for Windows: press Print Screen, pick the area and you are done.**<br>
 C++20 · WinUI 3 · Direct2D · DirectComposition
 
-[![Última versão](https://img.shields.io/github/v/release/trupper9/Captura?label=vers%C3%A3o&color=2563eb)](https://github.com/trupper9/Captura/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/trupper9/Captura?label=release&color=2563eb)](https://github.com/trupper9/Captura/releases/latest)
 [![Build](https://github.com/trupper9/Captura/actions/workflows/release.yml/badge.svg)](https://github.com/trupper9/Captura/actions/workflows/release.yml)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C)
 
-[**⬇ Baixar o instalador**](https://github.com/trupper9/Captura/releases/latest/download/CapturaApp-win-Setup.exe)
+[**⬇ Download the installer**](https://github.com/trupper9/Captura/releases/latest/download/CapturaApp-win-Setup.exe)
 &nbsp;·&nbsp;
-[Todas as versões](https://github.com/trupper9/Captura/releases)
+[All releases](https://github.com/trupper9/Captura/releases)
 
 <br>
 
-<img src="docs/media/hero.svg" alt="A tela escurece, uma área é selecionada e a miniatura emoldurada voa até o canto inferior direito" width="860">
+<img src="docs/media/hero.svg" alt="The screen dims, an area is selected and the framed thumbnail flies to the bottom-right corner" width="860">
 
 </div>
 
 ---
 
-## ✨ O que ele faz
+> [!NOTE]
+> The app's interface is in Portuguese for now. This README uses English names for the options, with
+> the on-screen label in parentheses where it helps you find it.
+
+## ✨ What it does
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🖱️ Selecione e solte
-Print Screen congela todos os monitores. Arraste para escolher a área; o tamanho em pixels aparece
-ao lado. **Esc** ou o botão direito cancelam.
+### 🖱️ Select and release
+Print Screen freezes every monitor. Drag to pick the area; the size in pixels shows up next to it.
+**Esc** or the right button cancels.
 
 </td>
 <td width="50%" valign="top">
 
-### 📋 Já está copiado
-Ao soltar o mouse, o print já está na área de transferência. É só colar com **Ctrl+V** em qualquer
-programa.
+### 📋 Already copied
+The moment you release the mouse, the screenshot is on the clipboard. Just paste it with **Ctrl+V**
+in any program.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### 🖼️ Miniatura no canto
-A imagem voa até o canto inferior direito, com moldura e sombra, e fica ali pelos segundos que você
-escolher. Passe o mouse em cima e ela espera.
+### 🖼️ Thumbnail in the corner
+The image flies to the bottom-right corner, with a frame and a shadow, and stays there for as many
+seconds as you choose. Hover over it and it waits.
 
 </td>
 <td valign="top">
 
-### 🧲 Arraste para onde quiser
-Arraste a miniatura para o Discord, o navegador, o Word ou uma pasta: ela vai como arquivo PNG. Um
-clique abre a imagem.
+### 🧲 Drag it anywhere
+Drag the thumbnail into Discord, the browser, Word or a folder: it goes as a PNG file. One click
+opens the image.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### 🎬 20 animações
-10 jeitos de entrar e 10 de sair, ou um sorteio a cada print. O botão **Testar** mostra cada uma na
-hora.
+### 🎬 20 animations
+10 ways to come in and 10 ways to leave, or a random pick on every screenshot. The **Test**
+(*Testar*) button shows each one on the spot.
 
 </td>
 <td valign="top">
 
-### ⚡ Leve de verdade
-Tudo é composto pela placa de vídeo. Mover o mouse não copia nenhum pixel e as animações acompanham a
-taxa do seu monitor.
+### ⚡ Truly lightweight
+Everything is composited by the graphics card. Moving the mouse copies no pixels, and the animations
+follow your monitor's refresh rate.
 
 </td>
 </tr>
 </table>
 
-## 🚀 Começando
+## 🚀 Getting started
 
-1. Baixe e abra o [**CapturaApp-win-Setup.exe**](https://github.com/trupper9/Captura/releases/latest/download/CapturaApp-win-Setup.exe). Ele instala em segundos, sem pedir
-   administrador, cria o atalho no menu Iniciar e abre o Captura na bandeja, perto do relógio.
-2. Aperte **Print Screen** (ou **Ctrl + Alt + S**) e arraste sobre a área que quer capturar.
-3. Cole onde quiser, ou arraste a miniatura do canto.
+1. Download and open [**CapturaApp-win-Setup.exe**](https://github.com/trupper9/Captura/releases/latest/download/CapturaApp-win-Setup.exe). It installs in seconds, without asking for
+   administrator rights, creates the Start menu shortcut and opens Captura in the tray, next to the clock.
+2. Press **Print Screen** (or **Ctrl + Alt + S**) and drag over the area you want to capture.
+3. Paste it wherever you want, or drag the thumbnail from the corner.
 
 > [!TIP]
-> Nas **Configurações** (botão direito no ícone da bandeja, ou abrindo o Captura de novo) dá para
-> marcar **Iniciar com o Windows**.
+> In **Settings** (right-click the tray icon, or open Captura again) you can turn on
+> **Start with Windows** (*Iniciar com o Windows*).
 
-A versão instalada **se atualiza sozinha**: ao abrir e a cada 6 horas o Captura procura uma versão nova no
-GitHub e avisa com um balão na bandeja. Um clique no aviso (ou em **Configurações → Atualizações**) baixa
-só o que mudou e reinicia o Captura na versão nova.
+The installed version **updates itself**: on startup and every 6 hours Captura looks for a new version on
+GitHub and lets you know with a balloon in the tray. One click on the notice (or on **Settings →
+Updates**) downloads only what changed and restarts Captura on the new version.
 
-Prefere sem instalar? Use o [**CapturaApp-win-Portable.zip**](https://github.com/trupper9/Captura/releases/latest/download/CapturaApp-win-Portable.zip):
-extraia numa pasta e abra o `Captura.exe`. Para desinstalar, use **Configurações do Windows →
-Aplicativos → Aplicativos instalados → Captura**; as suas configurações e capturas salvas ficam.
+Prefer not to install? Use [**CapturaApp-win-Portable.zip**](https://github.com/trupper9/Captura/releases/latest/download/CapturaApp-win-Portable.zip):
+extract it into a folder and open `Captura.exe`. To uninstall, use **Windows Settings → Apps →
+Installed apps → Captura**; your settings and saved screenshots stay.
 
-## ⌨️ Atalhos
+## ⌨️ Shortcuts
 
-| Ação | Como |
+| Action | How |
 |---|---|
-| Capturar | **Print Screen**, **Ctrl + Alt + S** (configurável) ou clique no ícone da bandeja |
-| Cancelar a seleção | **Esc** ou botão direito |
-| Abrir a imagem | Clique na miniatura |
-| Levar para outro programa | Arraste a miniatura |
-| Dispensar a miniatura | Botão direito nela |
-| Configurações | Botão direito no ícone da bandeja, ou abra o Captura de novo |
-| Sair | Botão direito no ícone da bandeja → Sair |
+| Capture | **Print Screen**, **Ctrl + Alt + S** (configurable) or click the tray icon |
+| Cancel the selection | **Esc** or right button |
+| Open the image | Click the thumbnail |
+| Take it to another program | Drag the thumbnail |
+| Dismiss the thumbnail | Right-click it |
+| Settings | Right-click the tray icon, or open Captura again |
+| Quit | Right-click the tray icon → Quit (*Sair*) |
 
-**Win + Print Screen** e **Alt + Print Screen** continuam com o Windows.
+**Win + Print Screen** and **Alt + Print Screen** stay with Windows.
 
-## 🎬 Animações
+## 🎬 Animations
 
 <table>
 <tr>
-<th>Entrada</th>
-<th>Saída</th>
+<th>In</th>
+<th>Out</th>
 </tr>
 <tr>
 <td valign="top">
 
-- **Voo suave**: sai rápido e chega devagar
-- **Mola**: o tamanho passa do ponto e volta
-- **Arco**: faz uma curva no caminho
-- **Encolher e deslizar**: diminui no lugar e desliza
-- **Rodopio**: uma volta inteira no voo
-- **Foto jogada**: inclina e assenta balançando
-- **Salto**: sobe e cai no canto
-- **Quique**: chega e quica três vezes
-- **Surgir no canto**: aparece crescendo
-- **Virar carta**: vira no meio do caminho
+- **Smooth flight**: leaves fast and arrives slowly
+- **Spring**: the size overshoots and comes back
+- **Arc**: curves along the way
+- **Shrink and slide**: shrinks in place and slides
+- **Spin**: a full turn in flight
+- **Tossed photo**: tilts and settles with a wobble
+- **Jump**: rises and drops into the corner
+- **Bounce**: arrives and bounces three times
+- **Appear in the corner**: shows up growing
+- **Card flip**: flips halfway there
 
 </td>
 <td valign="top">
 
-- **Deslizar para a direita**: recua e dispara
-- **Desvanecer**: some aos poucos
-- **Encolher**: incha de leve e some
-- **Cair**: cai girando pela borda de baixo
-- **Subir**: recua e sobe pela borda de cima
-- **Deslizar para baixo**: desce pela borda
-- **Rodopio**: gira enquanto encolhe
-- **Estourar**: incha e estoura
-- **Virar carta**: vira de lado e desaparece
-- **Arremessar**: jogada para cima, girando
+- **Slide right**: pulls back and shoots off
+- **Fade**: disappears little by little
+- **Shrink**: swells slightly and vanishes
+- **Fall**: drops spinning off the bottom edge
+- **Rise**: pulls back and leaves through the top edge
+- **Slide down**: goes down past the edge
+- **Spin**: turns while it shrinks
+- **Pop**: swells and pops
+- **Card flip**: turns sideways and disappears
+- **Throw**: tossed upward, spinning
 
 </td>
 </tr>
 </table>
 
-## ⚙️ Configurações
+## ⚙️ Settings
 
-| Opção | Padrão |
+| Option | Default |
 |---|---|
-| Atalho | Ctrl + Alt + S |
-| Usar a tecla Print Screen | ligado |
-| Segundos da miniatura no canto | 5 |
-| Animação de entrada e de saída | Voo suave · Deslizar para a direita |
-| Salvar cada captura numa pasta | ligado, em `Imagens\Captura` |
-| Iniciar com o Windows | desligado |
-| Tema | o mesmo do Windows (claro ou escuro) |
-| Vidro acrílico e opacidade do fundo | ligado, 30% |
-| Procurar atualizações sozinho | ligado |
+| Shortcut | Ctrl + Alt + S |
+| Use the Print Screen key | on |
+| Seconds the thumbnail stays in the corner | 5 |
+| In and out animation | Smooth flight · Slide right |
+| Save every screenshot to a folder | on, in `Pictures\Captura` |
+| Start with Windows | off |
+| Theme | same as Windows (light or dark) |
+| Acrylic glass and background opacity | on, 30% |
+| Check for updates automatically | on |
 
-A janela de Configurações é em WinUI 3, no mesmo estilo do Downloader: vidro acrílico, menu lateral e
-cartões. O atalho é gravado pressionando a combinação, e pode usar a tecla **Win**. As configurações
-ficam em `%APPDATA%\Captura\settings.ini`.
+The Settings window is built with WinUI 3, in the same style as
+[Downloader](https://github.com/trupper9/Downloader): acrylic glass, side menu and cards. The shortcut
+is recorded by pressing the combination, and it can use the **Win** key. Settings are stored in
+`%APPDATA%\Captura\settings.ini`.
 
-## 🧩 Conflitos com a tecla Print Screen
+## 🧩 Conflicts with the Print Screen key
 
-O Windows não informa qual programa registrou um atalho, então o Captura verifica o que dá para
-verificar:
+Windows does not tell which program registered a shortcut, so Captura checks what can be checked:
 
-- **Recorte do Windows**: se a opção *"Usar a tecla Print Screen para abrir a captura de tela"* estiver
-  ligada, as Configurações mostram um botão que abre direto a tela do Windows onde ela se desliga.
-  Mesmo ligada, o Captura recebe a tecla primeiro.
-- **Outros apps de captura** (Lightshot, ShareX, Greenshot, Snagit, PicPick, Flameshot, Gyazo): se
-  algum estiver aberto, o Captura avisa ao iniciar, porque ele pode pegar a tecla antes.
-- **Atalho ocupado**: ao salvar as Configurações, o atalho escolhido é testado na hora.
+- **Windows Snipping Tool**: if the option *"Use the Print Screen key to open screen capture"* is on,
+  Settings shows a button that opens the exact Windows page where you turn it off. Even when it is on,
+  Captura gets the key first.
+- **Other screenshot apps** (Lightshot, ShareX, Greenshot, Snagit, PicPick, Flameshot, Gyazo): if one
+  of them is running, Captura warns you on startup, because it may grab the key first.
+- **Shortcut already taken**: when you save the Settings, the chosen shortcut is tested right away.
 
-## 🛠️ Compilando
+## 🛠️ Building
 
-Precisa do **Visual Studio 2022 ou 2026** com a carga de trabalho *Desenvolvimento para desktop com C++*.
-Abra o `Captura.sln` no Visual Studio ou compile pelo terminal:
+You need **Visual Studio 2022 or 2026** with the *Desktop development with C++* workload. Open
+`Captura.sln` in Visual Studio or build from the terminal:
 
 ```powershell
 pwsh scripts/build.ps1 -Test
 ```
 
-O executável fica em `bin\x64\Release\Captura.exe`. O build usa `/W4 /WX` (nenhum aviso é aceito) e as
-proteções `/sdl`, `/guard:cf`, CET, ASLR e DEP. Para rodar os testes com AddressSanitizer:
+The executable lands in `bin\x64\Release\Captura.exe`. The build uses `/W4 /WX` (no warning is
+accepted) and the `/sdl`, `/guard:cf`, CET, ASLR and DEP protections. To run the tests under
+AddressSanitizer:
 
 ```powershell
 pwsh scripts/build.ps1 -Configuration Debug -Sanitize -Test
 ```
 
-O CI também confere as regras de código antes de compilar (nenhum `else` nem ternário, e linhas em
-branco entre os blocos):
+CI also checks the code rules before building (no `else` and no ternary, and blank lines between
+blocks):
 
 ```powershell
 python scripts/style/no_else.py src tests
@@ -204,35 +209,35 @@ python scripts/style/spacing.py --check src tests
 ```
 
 <details>
-<summary><b>Como o código está organizado</b></summary>
+<summary><b>How the code is organized</b></summary>
 
 <br>
 
-| Pasta | O que tem |
+| Folder | What is in it |
 |---|---|
-| `src/Core` | Biblioteca testável: animações, captura e recorte da tela, PNG, área de transferência, GPU, configurações |
-| `src/App` | O aplicativo: bandeja, atalhos, seleção, miniatura e a janela de configurações em WinUI 3 |
-| `tests` | Testes de unidade, que também rodam com AddressSanitizer |
-| `build/Cpp.props` | Flags de compilação comuns aos projetos |
-| `third_party/velopack` | Biblioteca do instalador e das atualizações ([Velopack](https://velopack.io), licença MIT) |
+| `src/Core` | Testable library: animations, screen capture and cropping, PNG, clipboard, GPU, settings |
+| `src/App` | The application: tray, shortcuts, selection, thumbnail and the WinUI 3 settings window |
+| `tests` | Unit tests, which also run under AddressSanitizer |
+| `build/Cpp.props` | Compiler flags shared by the projects |
+| `third_party/velopack` | Installer and update library ([Velopack](https://velopack.io), MIT license) |
 
-As animações são dados: cada uma é uma receita de trilhas (posição, escala, giro e transparência) em
-`src/Core/PopupMotion.cpp`, executada pelo compositor do Windows.
+Animations are data: each one is a recipe of tracks (position, scale, rotation and opacity) in
+`src/Core/PopupMotion.cpp`, executed by the Windows compositor.
 
 </details>
 
-## 📦 Versões
+## 📦 Releases
 
-Cada push na `main` compila e roda os testes. Quando os commits pedem uma versão nova
-([Conventional Commits](https://www.conventionalcommits.org/pt-br/)), o GitHub Actions cria a tag e
-publica o release sozinho:
+Every push to `main` builds and runs the tests. When the commits call for a new version
+([Conventional Commits](https://www.conventionalcommits.org/en/)), GitHub Actions creates the tag and
+publishes the release on its own:
 
-| Commit | Versão |
+| Commit | Version |
 |---|---|
 | `feat: ...` | 1.**1**.0 |
 | `fix: ...`, `perf: ...`, `refactor: ...` | 1.0.**1** |
-| `feat!: ...` ou `BREAKING CHANGE` | **2**.0.0 |
+| `feat!: ...` or `BREAKING CHANGE` | **2**.0.0 |
 
-Cada release traz o instalador (`CapturaApp-win-Setup.exe`), a versão portátil
-(`CapturaApp-win-Portable.zip`), os pacotes de atualização e o `SHA256SUMS.txt` para conferir os
-arquivos. O instalador é gerado pelo [Velopack](https://velopack.io).
+Each release ships the installer (`CapturaApp-win-Setup.exe`), the portable version
+(`CapturaApp-win-Portable.zip`), the update packages and `SHA256SUMS.txt` to verify the files. The
+installer is generated by [Velopack](https://velopack.io).
