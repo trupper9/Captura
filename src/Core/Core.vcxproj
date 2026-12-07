@@ -30,6 +30,7 @@
     <ClInclude Include="Animation.h" />
     <ClInclude Include="Clipboard.h" />
     <ClInclude Include="GpuContext.h" />
+    <ClInclude Include="GifPlayer.h" />
     <ClInclude Include="GifWriter.h" />
     <ClInclude Include="Hotkey.h" />
     <ClInclude Include="Image.h" />
@@ -50,6 +51,7 @@
     <ClCompile Include="Animation.cpp" />
     <ClCompile Include="Clipboard.cpp" />
     <ClCompile Include="GpuContext.cpp" />
+    <ClCompile Include="GifPlayer.cpp" />
     <ClCompile Include="GifWriter.cpp" />
     <ClCompile Include="Hotkey.cpp" />
     <ClCompile Include="Image.cpp" />

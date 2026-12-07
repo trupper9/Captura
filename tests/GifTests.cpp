@@ -3,12 +3,15 @@
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <string>
+#include <thread>
 
 #include <windows.h>
 #include <wincodec.h>
 #include <wrl/client.h>
 
+#include "GifPlayer.h"
 #include "GifWriter.h"
 #include "Tests.h"
 #include "Win32Handles.h"
@@ -265,6 +268,70 @@ void nothingRecordedIsNotAGif(TestContext& context)
     context.check(writer && !writer->finish(1s), "finishing without frames fails");
 }
 
+
+// The player decodes on its own thread; give it a moment before calling a frame missing.
+std::optional<GifFrame> waitForFrame(GifPlayer& player)
+{
+    constexpr int ATTEMPTS = 200;
+
+    for (int attempt = 0; attempt < ATTEMPTS; ++attempt) {
+        std::optional<GifFrame> frame = player.takeFrame();
+
+        if (frame) {
+            return frame;
+        }
+
+        std::this_thread::sleep_for(5ms);
+    }
+
+    return std::nullopt;
+}
+
+bool isColor(const std::optional<GifFrame>& frame, std::uint32_t color)
+{
+    return frame && !frame->image.empty() && (frame->image.pixels()[0] & COLOR_MASK) == (color & COLOR_MASK);
+}
+
+void playerLoopsThroughTheFrames(TestContext& context)
+{
+    const ComScope com(COINIT_MULTITHREADED);
+    const TemporaryGif file(L"captura-test-player.gif");
+    auto writer = GifWriter::create(file.path(), GifOptions{});
+
+    if (!writer) {
+        context.check(false, "the file opens");
+        return;
+    }
+
+    context.check(writer->addFrame(solidFrame(RED), 0ms), "red frame");
+    context.check(writer->addFrame(solidFrame(BLUE), 100ms), "blue frame");
+    context.check(writer->finish(300ms), "finish");
+    writer.reset();
+
+    const auto player = GifPlayer::open(file.path(), FRAME_WIDTH / 2, FRAME_HEIGHT / 2);
+    context.check(player != nullptr, "the player opens the GIF");
+
+    if (!player) {
+        return;
+    }
+
+    context.check(player->frameCount() == 2, "two frames");
+    const std::optional<GifFrame> first = waitForFrame(*player);
+    const std::optional<GifFrame> second = waitForFrame(*player);
+    const std::optional<GifFrame> again = waitForFrame(*player);
+    context.check(isColor(first, RED) && first->delay == 100ms, "red first, for its own time");
+    context.check(isColor(second, BLUE) && second->delay == 200ms, "then blue");
+    context.check(isColor(again, RED), "and back to the start");
+    context.check(first && first->image.width() == FRAME_WIDTH / 2 && first->image.height() == FRAME_HEIGHT / 2,
+                  "frames come at the size asked for");
+}
+
+void playerRefusesWhatIsNotAGif(TestContext& context)
+{
+    const ComScope com(COINIT_MULTITHREADED);
+    context.check(GifPlayer::open(L"Z:/captura-does-not-exist.gif", 10, 10) == nullptr, "missing file");
+}
+
 }
 
 TestList gifTests()
@@ -274,5 +341,7 @@ TestList gifTests()
         {"rounding never adds up", roundingNeverAddsUp},
         {"small quality limits the colors", smallQualityLimitsTheColors},
         {"nothing recorded is not a GIF", nothingRecordedIsNotAGif},
+        {"player loops through the frames", playerLoopsThroughTheFrames},
+        {"player refuses what is not a GIF", playerRefusesWhatIsNotAGif},
     };
 }

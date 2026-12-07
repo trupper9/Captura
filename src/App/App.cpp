@@ -700,8 +700,14 @@ void App::showRecordingPopup(const RecordingResult& result)
     popupSettings.exitStyle = resolveStyle(m_settings.exitAnimation);
     showPopup(popupSettings);
 
-    if (m_popup) {
-        m_popup->setFilePath(result.path);
+    if (!m_popup) {
+        return;
+    }
+
+    m_popup->setFilePath(result.path);
+
+    if (m_settings.gifAnimatesThumbnail) {
+        m_popup->playGif(result.path);
     }
 }
 

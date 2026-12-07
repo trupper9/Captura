@@ -1,8 +1,11 @@
 #ifndef CAPTURA_PREVIEW_POPUP_H
 #define CAPTURA_PREVIEW_POPUP_H
 
+#include <chrono>
 #include <memory>
 #include <string>
+
+#include "GifPlayer.h"
 
 #include "PopupMotion.h"
 #include "Surfaces.h"
@@ -49,6 +52,8 @@ public:
 
     [[nodiscard]] bool show();
     void setFilePath(const std::wstring& path);
+    // Plays the GIF in the thumbnail once it rests in the corner.
+    void playGif(const std::wstring& path);
     WPARAM id() const { return m_settings.id; }
 
     LRESULT handleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
@@ -81,6 +86,9 @@ private:
     void startDrag();
     void openFile();
     void setRegion(const RECT* area) const;
+    void startPlayback();
+    void showNextFrame();
+    bool drawFrame(const Image& image);
 
     HINSTANCE m_instance{};
     PopupSettings m_settings;
@@ -100,6 +108,10 @@ private:
     Microsoft::WRL::ComPtr<IDCompositionRectangleClip> m_clip;
     Microsoft::WRL::ComPtr<IDCompositionRectangleClip> m_stageClip;
     Microsoft::WRL::ComPtr<IDCompositionSurface> m_thumbnail;
+
+    Microsoft::WRL::ComPtr<ID2D1Bitmap1> m_frameBitmap;
+    std::unique_ptr<GifPlayer> m_player;
+    std::chrono::steady_clock::time_point m_nextFrameAt;
 
     std::wstring m_filePath;
     Phase m_phase = Phase::Flying;
