@@ -37,6 +37,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AnimationTests.cpp" />
+    <ClCompile Include="GifTests.cpp" />
     <ClCompile Include="HotkeyTests.cpp" />
     <ClCompile Include="PopupMotionTests.cpp" />
     <ClCompile Include="ScreenCaptureTests.cpp" />

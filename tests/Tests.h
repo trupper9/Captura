@@ -8,5 +8,6 @@ TestList popupMotionTests();
 TestList hotkeyTests();
 TestList screenCaptureTests();
 TestList settingsTests();
+TestList gifTests();
 
 #endif
