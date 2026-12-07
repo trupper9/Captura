@@ -5,6 +5,7 @@
 
 #include <windows.h>
 
+#include "GifWriter.h"
 #include "PopupMotion.h"
 
 constexpr int MIN_DISPLAY_SECONDS = 1;
@@ -16,6 +17,16 @@ constexpr int MAX_BACKGROUND_OPACITY = 100;
 constexpr int DEFAULT_BACKGROUND_OPACITY = 30;
 
 enum class AppTheme { System, Light, Dark };
+
+// A GIF delay is counted in hundredths of a second and browsers stretch anything under 2: 50 is the top.
+constexpr int MIN_GIF_FRAMES_PER_SECOND = 5;
+constexpr int MAX_GIF_FRAMES_PER_SECOND = 50;
+constexpr int DEFAULT_GIF_FRAMES_PER_SECOND = 20;
+constexpr int MIN_GIF_SCALE_PERCENT = 25;
+constexpr int MAX_GIF_SCALE_PERCENT = 100;
+constexpr int MIN_GIF_SECONDS = 5;
+constexpr int MAX_GIF_SECONDS = 300;
+constexpr int DEFAULT_GIF_SECONDS = 30;
 
 struct Settings {
     int displaySeconds = DEFAULT_DISPLAY_SECONDS;
@@ -30,6 +41,16 @@ struct Settings {
     bool acrylicEnabled = true;
     int backgroundOpacity = DEFAULT_BACKGROUND_OPACITY;
     bool checkUpdates = true;  // look for new versions on GitHub by itself
+
+    // Recording the screen as a GIF.
+    UINT gifHotkeyModifiers = MOD_ALT | MOD_SHIFT;
+    UINT gifHotkeyKey = 'G';
+    GifQuality gifQuality = GifQuality::Maximum;
+    int gifFramesPerSecond = DEFAULT_GIF_FRAMES_PER_SECOND;
+    int gifScalePercent = MAX_GIF_SCALE_PERCENT;
+    int gifMaxSeconds = DEFAULT_GIF_SECONDS;
+    bool gifShowsCursor = true;
+    bool gifLoops = true;
 };
 
 // Read from and written to %APPDATA%\Captura\settings.ini.

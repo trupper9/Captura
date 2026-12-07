@@ -10,6 +10,7 @@
 
 #include "AppIcon.h"
 #include "Clipboard.h"
+#include "GifWriter.h"
 #include "GpuContext.h"
 #include "Hotkey.h"
 #include "MessageOwnership.h"
@@ -29,8 +30,10 @@ constexpr UINT WM_APP_PRINT_SCREEN = WM_APP + 2;
 constexpr UINT WM_APP_SELECTION_FINISHED = WM_APP + 3;
 constexpr UINT WM_APP_POPUP_CLOSED = WM_APP + 4;
 constexpr UINT WM_APP_FILE_SAVED = WM_APP + 5;
+constexpr UINT WM_APP_RECORDING_FINISHED = WM_APP + 7;
 
 constexpr int CAPTURE_HOTKEY_ID = 1;
+constexpr int GIF_HOTKEY_ID = 2;
 constexpr UINT_PTR DELAYED_CAPTURE_TIMER_ID = 1;
 // Time for the tray menu to fade out, so it does not appear in the capture.
 constexpr UINT DELAYED_CAPTURE_MS = 200;
@@ -164,8 +167,15 @@ LRESULT App::handleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lPar
 
     switch (message) {
     case WM_HOTKEY:
+        onHotkey(static_cast<int>(wParam));
+
+        return 0;
     case WM_APP_PRINT_SCREEN:
         startCapture();
+
+        return 0;
+    case WM_APP_RECORDING_FINISHED:
+        onRecordingFinished(lParam);
 
         return 0;
     case WM_APP_TRAY:
@@ -194,11 +204,40 @@ LRESULT App::handleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lPar
     }
 }
 
-void App::startCapture()
+void App::onHotkey(int id)
 {
-    if (m_settingsOpen || m_overlay) {
+    if (id == GIF_HOTKEY_ID) {
+        toggleRecording();
         return;
     }
+
+    startCapture();
+}
+
+void App::startCapture()
+{
+    startSelection(SelectionPurpose::Screenshot);
+}
+
+// The same shortcut starts and stops a recording.
+void App::toggleRecording()
+{
+    if (m_recorder) {
+        stopRecording();
+        return;
+    }
+
+    startSelection(SelectionPurpose::Gif);
+}
+
+// While a GIF is being recorded, no other capture starts: its frozen screen would end up in the GIF.
+void App::startSelection(SelectionPurpose purpose)
+{
+    if (m_settingsOpen || m_overlay || m_recorder) {
+        return;
+    }
+
+    m_selectionPurpose = purpose;
 
     hidePopup();
 
@@ -233,6 +272,12 @@ void App::onSelectionFinished()
     }
 
     const CapturedScreen& screen = overlay->screen();
+
+    if (m_selectionPurpose == SelectionPurpose::Gif) {
+        startRecording(offsetRect(overlay->selection(), screen.bounds.left, screen.bounds.top));
+        return;
+    }
+
     auto image = std::make_shared<const Image>(cropImage(screen.image, overlay->selection()));
 
     if (image->empty()) {
@@ -378,7 +423,7 @@ void App::onTrayEvent(WPARAM wParam, LPARAM lParam)
     switch (LOWORD(lParam)) {
     case NIN_SELECT:
     case NIN_KEYSELECT:
-        scheduleCapture();
+        onTrayClicked();
 
         return;
     case WM_CONTEXTMENU:
@@ -519,6 +564,9 @@ void App::openCaptureFolder()
 
 void App::exitApp()
 {
+    // Stopping first lets the GIF being recorded finish its file.
+    m_recordingIndicator.reset();
+    m_recorder.reset();
     m_settingsWindow.reset();
     m_updates.reset();
     m_overlay.reset();
@@ -538,20 +586,128 @@ void App::applyInputBindings()
         m_tray.showNotice(APP_NAME, L"Não foi possível usar a tecla Print Screen.");
     }
 
-    if (m_settings.hotkeyKey == 0) {
+    registerShortcut(CAPTURE_HOTKEY_ID, m_settings.hotkeyModifiers, m_settings.hotkeyKey);
+    registerShortcut(GIF_HOTKEY_ID, m_settings.gifHotkeyModifiers, m_settings.gifHotkeyKey);
+}
+
+void App::registerShortcut(int id, UINT modifiers, UINT key)
+{
+    if (key == 0) {
         return;
     }
 
-    if (RegisterHotKey(m_window, CAPTURE_HOTKEY_ID, m_settings.hotkeyModifiers | MOD_NOREPEAT, m_settings.hotkeyKey)) {
+    if (RegisterHotKey(m_window, id, modifiers | MOD_NOREPEAT, key)) {
         return;
     }
 
-    m_tray.showNotice(APP_NAME, L"O atalho " + describeHotkey(m_settings.hotkeyModifiers, m_settings.hotkeyKey) +
+    m_tray.showNotice(APP_NAME, L"O atalho " + describeHotkey(modifiers, key) +
                                     L" já está em uso por outro programa. Troque nas configurações.");
+}
+
+// A click on the tray icon stops a recording; otherwise it takes a screenshot.
+void App::onTrayClicked()
+{
+    if (m_recorder) {
+        stopRecording();
+        return;
+    }
+
+    scheduleCapture();
+}
+
+void App::startRecording(const RECT& area)
+{
+    hidePopup();
+    const std::wstring folder = captureFolder();
+
+    if (!ensureFolder(folder)) {
+        m_tray.showNotice(APP_NAME, L"Não foi possível criar a pasta " + folder);
+        return;
+    }
+
+    RecordingOptions options;
+    options.area = area;
+    options.path = joinPath(folder, buildCaptureFileName(L".gif"));
+    options.framesPerSecond = m_settings.gifFramesPerSecond;
+    options.scalePercent = m_settings.gifScalePercent;
+    options.showsCursor = m_settings.gifShowsCursor;
+    options.maxDuration = std::chrono::seconds(m_settings.gifMaxSeconds);
+    options.gif = GifOptions{m_settings.gifQuality, m_settings.gifLoops};
+    m_recordingArea = area;
+    m_recorder = std::make_unique<ScreenRecorder>(options, m_window, WM_APP_RECORDING_FINISHED);
+
+    RecordingIndicatorCallbacks callbacks;
+    callbacks.elapsed = [this] { return m_recorder->elapsed(); };
+    callbacks.stop = [this] { stopRecording(); };
+
+    try {
+        m_recordingIndicator = std::make_unique<RecordingIndicator>(m_instance, area, m_settings, std::move(callbacks));
+    } catch (const winrt::hresult_error&) {
+        m_recordingIndicator.reset();
+    }
+
+    m_tray.setTip(L"Captura — gravando GIF\nClique para parar");
+}
+
+void App::stopRecording()
+{
+    if (!m_recorder) {
+        return;
+    }
+
+    m_recorder->stop();
+
+    if (m_recordingIndicator) {
+        m_recordingIndicator->showSaving();
+    }
+}
+
+void App::onRecordingFinished(LPARAM lParam)
+{
+    const std::unique_ptr<RecordingResult> result = takeOwned<RecordingResult>(lParam);
+    // Posted at the very end of the recording: both threads are done, so this joins at once.
+    m_recorder.reset();
+    m_recordingIndicator.reset();
+    m_tray.setTip(trayTip());
+
+    if (!result->isSaved) {
+        m_tray.showNotice(APP_NAME, L"Não foi possível salvar o GIF.");
+        return;
+    }
+
+    if (!copyFileToClipboard(m_window, result->path)) {
+        m_tray.showNotice(APP_NAME, L"Não foi possível copiar o GIF para a área de transferência.");
+    }
+
+    showRecordingPopup(*result);
+}
+
+// The thumbnail shows the first frame and carries the GIF file: dragging it drops the animated GIF.
+void App::showRecordingPopup(const RecordingResult& result)
+{
+    GpuContext& gpu = GpuContext::instance();
+
+    if (result.poster.empty() || !gpu.ensure()) {
+        return;
+    }
+
+    PopupSettings popupSettings;
+    popupSettings.screen = uploadImage(gpu, result.poster);
+    popupSettings.sourceArea = RECT{0, 0, result.poster.width(), result.poster.height()};
+    popupSettings.origin = m_recordingArea;
+    popupSettings.displaySeconds = m_settings.displaySeconds;
+    popupSettings.entryStyle = resolveStyle(m_settings.entryAnimation);
+    popupSettings.exitStyle = resolveStyle(m_settings.exitAnimation);
+    showPopup(popupSettings);
+
+    if (m_popup) {
+        m_popup->setFilePath(result.path);
+    }
 }
 
 void App::releaseInputBindings()
 {
     UnregisterHotKey(m_window, CAPTURE_HOTKEY_ID);
+    UnregisterHotKey(m_window, GIF_HOTKEY_ID);
     m_printScreenHook.uninstall();
 }

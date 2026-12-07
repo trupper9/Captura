@@ -66,6 +66,7 @@
     <ClInclude Include="PreviewPopup.h" />
     <ClInclude Include="PrintScreenHook.h" />
     <ClInclude Include="SelectionOverlay.h" />
+    <ClInclude Include="RecordingIndicator.h" />
     <ClInclude Include="SettingsWindow.h" />
     <ClInclude Include="ShortcutBox.h" />
     <ClInclude Include="ShortcutConflicts.h" />
@@ -88,6 +89,7 @@
     <ClCompile Include="PreviewPopup.cpp" />
     <ClCompile Include="PrintScreenHook.cpp" />
     <ClCompile Include="SelectionOverlay.cpp" />
+    <ClCompile Include="RecordingIndicator.cpp" />
     <ClCompile Include="SettingsWindow.cpp" />
     <ClCompile Include="ShortcutBox.cpp" />
     <ClCompile Include="ShortcutConflicts.cpp" />
@@ -111,6 +113,7 @@
     <Manifest Include="Captura.manifest" />
     <Image Include="Captura.ico" />
     <None Include="Ui\SettingsWindow.xaml" />
+    <None Include="Ui\RecordingBar.xaml" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Core\Core.vcxproj">

@@ -4,6 +4,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string>
+
+#include <windows.h>
+#include <shlobj.h>
 
 namespace {
 
@@ -61,28 +65,60 @@ HGLOBAL createDib(const Image& image)
     return memory;
 }
 
+// DROPFILES followed by the path and an empty string: a list with one file.
+HGLOBAL createFileList(const std::wstring& path)
+{
+    const std::size_t characters = path.size() + 2;
+    const std::size_t bytes = sizeof(DROPFILES) + characters * sizeof(wchar_t);
+    const HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, bytes);
+
+    if (memory == nullptr) {
+        return nullptr;
+    }
+
+    void* locked = GlobalLock(memory);
+    auto* header = static_cast<DROPFILES*>(locked);
+    header->pFiles = sizeof(DROPFILES);
+    header->fWide = TRUE;
+    void* afterHeader = static_cast<std::byte*>(locked) + sizeof(DROPFILES);
+    const std::span<wchar_t> names(static_cast<wchar_t*>(afterHeader), characters);
+    std::ranges::copy(path, names.begin());
+    GlobalUnlock(memory);
+
+    return memory;
 }
 
-bool copyImageToClipboard(HWND owner, const Image& image)
+// The clipboard owns the memory once it accepts it; on any failure it is freed here.
+bool storeOnClipboard(HWND owner, UINT format, HGLOBAL memory)
 {
-    const HGLOBAL dib = createDib(image);
-
-    if (dib == nullptr) {
+    if (memory == nullptr) {
         return false;
     }
 
     if (!openClipboardWithRetry(owner)) {
-        GlobalFree(dib);
+        GlobalFree(memory);
         return false;
     }
 
     EmptyClipboard();
-    const bool stored = SetClipboardData(CF_DIB, dib) != nullptr;
+    const bool stored = SetClipboardData(format, memory) != nullptr;
     CloseClipboard();
 
     if (!stored) {
-        GlobalFree(dib);
+        GlobalFree(memory);
     }
 
     return stored;
+}
+
+}
+
+bool copyImageToClipboard(HWND owner, const Image& image)
+{
+    return storeOnClipboard(owner, CF_DIB, createDib(image));
+}
+
+bool copyFileToClipboard(HWND owner, const std::wstring& path)
+{
+    return storeOnClipboard(owner, CF_HDROP, createFileList(path));
 }

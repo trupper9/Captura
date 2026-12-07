@@ -40,6 +40,7 @@
     <ClCompile Include="GifTests.cpp" />
     <ClCompile Include="HotkeyTests.cpp" />
     <ClCompile Include="PopupMotionTests.cpp" />
+    <ClCompile Include="RecorderTests.cpp" />
     <ClCompile Include="ScreenCaptureTests.cpp" />
     <ClCompile Include="SettingsTests.cpp" />
     <ClCompile Include="TestContext.cpp" />
