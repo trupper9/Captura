@@ -1,6 +1,8 @@
 #include "ShortcutConflicts.h"
 
 #include <array>
+#include <cwchar>
+#include <string>
 
 #include <windows.h>
 #include <shellapi.h>
@@ -12,7 +14,45 @@ namespace {
 
 constexpr const wchar_t* KEYBOARD_KEY = L"Control Panel\\Keyboard";
 constexpr const wchar_t* SNIPPING_VALUE = L"PrintScreenKeyForSnippingEnabled";
-constexpr const wchar_t* KEYBOARD_SETTINGS_URI = L"ms-settings:easeofaccess-keyboard";
+// Recent Windows 11 moved the Print Screen option from Accessibility to Bluetooth & devices > Keyboard.
+constexpr const wchar_t* KEYBOARD_SETTINGS_URI = L"ms-settings:devices-keyboard";
+constexpr const wchar_t* OLD_KEYBOARD_SETTINGS_URI = L"ms-settings:easeofaccess-keyboard";
+constexpr unsigned long FIRST_BUILD_WITH_DEVICES_KEYBOARD = 26100;
+constexpr const wchar_t* WINDOWS_VERSION_KEY = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
+constexpr DWORD BUILD_TEXT_LENGTH = 16;
+
+// The build number of Windows, or 0 when it cannot be read.
+unsigned long windowsBuild()
+{
+    wchar_t text[BUILD_TEXT_LENGTH]{};
+    DWORD size = sizeof(text);
+
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, WINDOWS_VERSION_KEY, L"CurrentBuildNumber", RRF_RT_REG_SZ, nullptr, text,
+                     &size) != ERROR_SUCCESS) {
+        return 0;
+    }
+
+    return std::wcstoul(text, nullptr, 10);
+}
+
+const wchar_t* keyboardSettingsUri()
+{
+    if (windowsBuild() < FIRST_BUILD_WITH_DEVICES_KEYBOARD) {
+        return OLD_KEYBOARD_SETTINGS_URI;
+    }
+
+    return KEYBOARD_SETTINGS_URI;
+}
+
+// Where the option is, as Windows shows it in Portuguese.
+const wchar_t* keyboardSettingsPath()
+{
+    if (windowsBuild() < FIRST_BUILD_WITH_DEVICES_KEYBOARD) {
+        return L"Configurações > Acessibilidade > Teclado";
+    }
+
+    return L"Configurações > Bluetooth e dispositivos > Teclado";
+}
 
 struct KnownCaptureApp {
     const wchar_t* executable;
@@ -105,8 +145,8 @@ std::wstring describeConflicts(const ShortcutConflicts& conflicts)
     std::wstring text;
 
     if (conflicts.snippingToolOnPrintScreen) {
-        text += L"• O Windows está configurado para abrir o Recorte com Print Screen. "
-                L"Desligue em Configurações > Acessibilidade > Teclado.\r\n";
+        text += L"• O Windows está configurado para abrir o Recorte com Print Screen. Desligue em " +
+                std::wstring(keyboardSettingsPath()) + L".\r\n";
     }
 
     for (const std::wstring& app : conflicts.captureAppsRunning) {
@@ -119,5 +159,5 @@ std::wstring describeConflicts(const ShortcutConflicts& conflicts)
 
 void openWindowsKeyboardSettings()
 {
-    ShellExecuteW(nullptr, L"open", KEYBOARD_SETTINGS_URI, nullptr, nullptr, SW_SHOWNORMAL);
+    ShellExecuteW(nullptr, L"open", keyboardSettingsUri(), nullptr, nullptr, SW_SHOWNORMAL);
 }
