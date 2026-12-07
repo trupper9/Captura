@@ -243,6 +243,7 @@ void SettingsWindow::loadValues(const SettingsChoice& current)
     element<Controls::NumberBox>(L"GifSecondsBox").Value(settings.gifMaxSeconds);
     element<Controls::ToggleSwitch>(L"GifCursorSwitch").IsOn(settings.gifShowsCursor);
     element<Controls::ToggleSwitch>(L"GifLoopSwitch").IsOn(settings.gifLoops);
+    element<Controls::ToggleSwitch>(L"GifThumbnailSwitch").IsOn(settings.gifAnimatesThumbnail);
     updateFolderRow();
     updateOpacityText();
     refreshConflicts();
@@ -396,6 +397,7 @@ void SettingsWindow::readGifValues(Settings& settings) const
                                       MIN_GIF_SECONDS, MAX_GIF_SECONDS);
     settings.gifShowsCursor = element<Controls::ToggleSwitch>(L"GifCursorSwitch").IsOn();
     settings.gifLoops = element<Controls::ToggleSwitch>(L"GifLoopSwitch").IsOn();
+    settings.gifAnimatesThumbnail = element<Controls::ToggleSwitch>(L"GifThumbnailSwitch").IsOn();
 }
 
 void SettingsWindow::close()

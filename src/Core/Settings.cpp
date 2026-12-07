@@ -28,6 +28,7 @@ constexpr const wchar_t* KEY_GIF_SCALE = L"GifScalePercent";
 constexpr const wchar_t* KEY_GIF_MAX_SECONDS = L"GifMaxSeconds";
 constexpr const wchar_t* KEY_GIF_SHOWS_CURSOR = L"GifShowsCursor";
 constexpr const wchar_t* KEY_GIF_LOOPS = L"GifLoops";
+constexpr const wchar_t* KEY_GIF_ANIMATED_THUMBNAIL = L"GifAnimatedThumbnail";
 constexpr int LAST_GIF_QUALITY = static_cast<int>(GifQuality::Small);
 constexpr int LAST_THEME = static_cast<int>(AppTheme::Dark);
 constexpr DWORD FOLDER_BUFFER_LENGTH = 32768;
@@ -92,6 +93,8 @@ void readGifSettings(const std::wstring& file, Settings& settings)
         readClamped(file, KEY_GIF_MAX_SECONDS, defaults.gifMaxSeconds, MIN_GIF_SECONDS, MAX_GIF_SECONDS);
     settings.gifShowsCursor = readNumber(file, KEY_GIF_SHOWS_CURSOR, defaults.gifShowsCursor) != 0;
     settings.gifLoops = readNumber(file, KEY_GIF_LOOPS, defaults.gifLoops) != 0;
+    settings.gifAnimatesThumbnail =
+        readNumber(file, KEY_GIF_ANIMATED_THUMBNAIL, defaults.gifAnimatesThumbnail) != 0;
 }
 
 bool writeGifSettings(const std::wstring& file, const Settings& settings)
@@ -103,7 +106,8 @@ bool writeGifSettings(const std::wstring& file, const Settings& settings)
            writeInteger(file, KEY_GIF_SCALE, settings.gifScalePercent) &&
            writeInteger(file, KEY_GIF_MAX_SECONDS, settings.gifMaxSeconds) &&
            writeNumber(file, KEY_GIF_SHOWS_CURSOR, settings.gifShowsCursor) &&
-           writeNumber(file, KEY_GIF_LOOPS, settings.gifLoops);
+           writeNumber(file, KEY_GIF_LOOPS, settings.gifLoops) &&
+           writeNumber(file, KEY_GIF_ANIMATED_THUMBNAIL, settings.gifAnimatesThumbnail);
 }
 
 }

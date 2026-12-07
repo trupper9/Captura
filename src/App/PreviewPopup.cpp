@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <optional>
 
 #include <windows.h>
 #include <d2d1effects.h>
@@ -22,6 +23,9 @@ constexpr const wchar_t* WINDOW_CLASS = L"Captura.PreviewPopup";
 constexpr UINT_PTR FLIGHT_TIMER_ID = 1;
 constexpr UINT_PTR DISMISS_TIMER_ID = 2;
 constexpr UINT_PTR EXIT_TIMER_ID = 3;
+constexpr UINT_PTR FRAME_TIMER_ID = 4;
+// When the decoder is behind, look again this soon.
+constexpr UINT FRAME_RETRY_MS = 5;
 constexpr double FRAME_FADE_SECONDS = 0.32;
 // Margin so the timer never fires before the compositor animation ends.
 constexpr UINT TIMER_SLACK_MS = 40;
@@ -186,6 +190,81 @@ bool PreviewPopup::show()
 void PreviewPopup::setFilePath(const std::wstring& path)
 {
     m_filePath = path;
+}
+
+void PreviewPopup::playGif(const std::wstring& path)
+{
+    m_player = GifPlayer::open(path, static_cast<int>(m_geometry.imageWidth), static_cast<int>(m_geometry.imageHeight));
+
+    if (m_phase != Phase::Resting) {
+        return;
+    }
+
+    startPlayback();
+}
+
+// A single frame needs no playback: the still thumbnail already shows it.
+void PreviewPopup::startPlayback()
+{
+    if (!m_player || m_player->frameCount() < 2) {
+        return;
+    }
+
+    m_nextFrameAt = std::chrono::steady_clock::now();
+    showNextFrame();
+}
+
+// Each frame is due when the previous one ends, counted from the start, so late timers never add up.
+void PreviewPopup::showNextFrame()
+{
+    std::optional<GifFrame> frame = m_player->takeFrame();
+
+    if (!frame || !drawFrame(frame->image)) {
+        SetTimer(m_window, FRAME_TIMER_ID, FRAME_RETRY_MS, nullptr);
+        return;
+    }
+
+    const auto now = std::chrono::steady_clock::now();
+    m_nextFrameAt = std::max(m_nextFrameAt + frame->delay, now);
+    const auto wait = std::chrono::duration_cast<std::chrono::milliseconds>(m_nextFrameAt - now);
+    SetTimer(m_window, FRAME_TIMER_ID, static_cast<UINT>(std::max<long long>(wait.count(), 1)), nullptr);
+}
+
+bool PreviewPopup::drawFrame(const Image& image)
+{
+    const GpuContext& gpu = GpuContext::instance();
+    const auto width = static_cast<UINT>(image.width());
+    const auto height = static_cast<UINT>(image.height());
+
+    if (!m_frameBitmap) {
+        const D2D1_BITMAP_PROPERTIES1 properties = D2D1::BitmapProperties1(
+            D2D1_BITMAP_OPTIONS_NONE, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
+
+        if (FAILED(gpu.resourceContext()->CreateBitmap(D2D1::SizeU(width, height), nullptr, 0, properties,
+                                                       &m_frameBitmap))) {
+            return false;
+        }
+    }
+
+    if (FAILED(m_frameBitmap->CopyFromMemory(nullptr, image.pixels(), static_cast<UINT32>(image.strideBytes())))) {
+        return false;
+    }
+
+    {
+        const SurfaceDraw draw(m_thumbnail.Get(), width, height);
+
+        if (!draw.ok()) {
+            return false;
+        }
+
+        const D2D1_RECT_F area = D2D1::RectF(0.0f, 0.0f, static_cast<float>(width), static_cast<float>(height));
+        draw.dc()->DrawBitmap(m_frameBitmap.Get(), &area, 1.0f, D2D1_INTERPOLATION_MODE_NEAREST_NEIGHBOR, nullptr,
+                              nullptr);
+    }
+
+    gpu.commit();
+
+    return true;
 }
 
 bool PreviewPopup::createWindow()
@@ -463,6 +542,7 @@ void PreviewPopup::settle()
     setRegion(&geometry.restRegion);
     m_phase = Phase::Resting;
     startDismissTimer();
+    startPlayback();
 }
 
 // Chosen exit, clipped to the monitor: nothing shows on another screen along the way.
@@ -492,6 +572,8 @@ void PreviewPopup::startExit()
 void PreviewPopup::close()
 {
     m_phase = Phase::Done;
+    KillTimer(m_window, FRAME_TIMER_ID);
+    m_player.reset();
     ShowWindow(m_window, SW_HIDE);
     PostMessageW(m_settings.notifyWindow, m_settings.closedMessage, m_settings.id, 0);
 }
@@ -555,6 +637,10 @@ void PreviewPopup::onTimer(UINT_PTR timer)
         return;
     case EXIT_TIMER_ID:
         close();
+
+        return;
+    case FRAME_TIMER_ID:
+        showNextFrame();
 
         return;
     default:

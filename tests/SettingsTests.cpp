@@ -79,6 +79,7 @@ void missingFileGivesTheDefaults(TestContext& context)
     context.check(loaded.gifFramesPerSecond == DEFAULT_GIF_FRAMES_PER_SECOND, "GIF frame rate");
     context.check(loaded.gifScalePercent == MAX_GIF_SCALE_PERCENT, "GIF keeps the full size");
     context.check(loaded.gifShowsCursor && loaded.gifLoops, "cursor shown and looping on");
+    context.check(loaded.gifAnimatesThumbnail, "the thumbnail plays the GIF");
 }
 
 void gifSettingsComeBackTheSame(TestContext& context)
@@ -93,6 +94,7 @@ void gifSettingsComeBackTheSame(TestContext& context)
     settings.gifMaxSeconds = CHANGED_GIF_SECONDS;
     settings.gifShowsCursor = false;
     settings.gifLoops = false;
+    settings.gifAnimatesThumbnail = false;
 
     context.check(saveSettings(settings, file.path()), "the file is written");
     const Settings loaded = loadSettings(file.path());
@@ -102,6 +104,7 @@ void gifSettingsComeBackTheSame(TestContext& context)
     context.check(loaded.gifScalePercent == CHANGED_SCALE, "scale");
     context.check(loaded.gifMaxSeconds == CHANGED_GIF_SECONDS, "maximum length");
     context.check(!loaded.gifShowsCursor && !loaded.gifLoops, "cursor and looping off");
+    context.check(!loaded.gifAnimatesThumbnail, "the thumbnail stays still");
 }
 
 void valuesOutOfRangeAreClamped(TestContext& context)

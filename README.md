@@ -85,7 +85,7 @@ follow your monitor's refresh rate.
 **Alt + Shift + G** opens the same area selection, but records instead of taking a picture. A red frame
 and a small bar with the time and a **Stop** (*Parar*) button show while it records; neither ends up
 in the GIF. Press the shortcut again, click **Stop** or click the tray icon to finish: the GIF is saved,
-copied as a file (paste it into Discord, WhatsApp or a folder) and appears in the corner thumbnail,
+copied as a file (paste it into Discord, WhatsApp or a folder) and plays in the corner thumbnail,
 ready to drag. By default it records at 20 frames per second with the maximum quality: 256 colors per
 frame with dithering, and frames that did not change are merged so the file stays small.
 
@@ -181,6 +181,7 @@ Installed apps → Captura**; your settings and saved screenshots stay.
 | GIF size | 100% of the area (down to 25%) |
 | GIF maximum length | 30 seconds (up to 5 minutes) |
 | Show the cursor and loop the GIF | on |
+| Play the GIF in the corner thumbnail | on |
 
 The Settings window is built with WinUI 3, in the same style as
 [Downloader](https://github.com/trupper9/Downloader): acrylic glass, side menu and cards. The shortcut
@@ -230,7 +231,7 @@ python scripts/style/spacing.py --check src tests
 
 | Folder | What is in it |
 |---|---|
-| `src/Core` | Testable library: animations, screen capture and cropping, PNG, GIF recording, clipboard, GPU, settings |
+| `src/Core` | Testable library: animations, screen capture and cropping, PNG, GIF recording and playback, clipboard, GPU, settings |
 | `src/App` | The application: tray, shortcuts, selection, thumbnail and the WinUI 3 settings window |
 | `tests` | Unit tests, which also run under AddressSanitizer |
 | `build/Cpp.props` | Compiler flags shared by the projects |

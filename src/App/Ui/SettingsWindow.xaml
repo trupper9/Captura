@@ -140,6 +140,7 @@
                                        SpinButtonPlacementMode="Inline" SmallChange="5" LargeChange="30" MinWidth="200" HorizontalAlignment="Left" />
                             <ToggleSwitch x:Name="GifCursorSwitch" Header="Mostrar o cursor" />
                             <ToggleSwitch x:Name="GifLoopSwitch" Header="Repetir o GIF sem parar" />
+                            <ToggleSwitch x:Name="GifThumbnailSwitch" Header="Animar o GIF na miniatura do canto" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

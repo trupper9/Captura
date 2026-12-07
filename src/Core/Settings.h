@@ -51,6 +51,7 @@ struct Settings {
     int gifMaxSeconds = DEFAULT_GIF_SECONDS;
     bool gifShowsCursor = true;
     bool gifLoops = true;
+    bool gifAnimatesThumbnail = true;  // the corner thumbnail plays the GIF
 };
 
 // Read from and written to %APPDATA%\Captura\settings.ini.
