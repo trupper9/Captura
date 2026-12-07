@@ -9,5 +9,6 @@ TestList hotkeyTests();
 TestList screenCaptureTests();
 TestList settingsTests();
 TestList gifTests();
+TestList recorderTests();
 
 #endif

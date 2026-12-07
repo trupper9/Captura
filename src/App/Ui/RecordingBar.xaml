@@ -1,0 +1,22 @@
+<Grid
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Padding="14,0,8,0" ColumnSpacing="10">
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+
+    <Ellipse x:Name="RecordingDot" Width="10" Height="10" Fill="#E5484D" VerticalAlignment="Center" />
+    <TextBlock x:Name="ElapsedText" Grid.Column="1" Text="00:00" FontWeight="SemiBold" VerticalAlignment="Center" />
+    <TextBlock x:Name="StatusText" Grid.Column="2" Text="Gravando GIF" VerticalAlignment="Center"
+               Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+    <Button x:Name="StopButton" Grid.Column="3" AutomationProperties.Name="Parar" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+            <FontIcon Glyph="&#xE71A;" FontSize="12" />
+            <TextBlock Text="Parar" />
+        </StackPanel>
+    </Button>
+</Grid>

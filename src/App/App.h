@@ -7,7 +7,9 @@
 
 #include "PreviewPopup.h"
 #include "PrintScreenHook.h"
+#include "RecordingIndicator.h"
 #include "SaveQueue.h"
+#include "ScreenRecorder.h"
 #include "SelectionOverlay.h"
 #include "SettingsWindow.h"
 #include "Settings.h"
@@ -30,7 +32,18 @@ public:
     LRESULT handleMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
 private:
+    enum class SelectionPurpose { Screenshot, Gif };
+
+    void onHotkey(int id);
     void startCapture();
+    void toggleRecording();
+    void startSelection(SelectionPurpose purpose);
+    void startRecording(const RECT& area);
+    void stopRecording();
+    void onRecordingFinished(LPARAM lParam);
+    void showRecordingPopup(const RecordingResult& result);
+    void onTrayClicked();
+    void registerShortcut(int id, UINT modifiers, UINT key);
     void scheduleCapture();
     void onSelectionFinished();
     void showPopup(PopupSettings settings);
@@ -66,6 +79,11 @@ private:
     std::unique_ptr<SelectionOverlay> m_overlay;
     std::unique_ptr<PreviewPopup> m_popup;
     WPARAM m_captureId = 0;
+    SelectionPurpose m_selectionPurpose{SelectionPurpose::Screenshot};
+    // The recorder is destroyed before the indicator that reads its clock.
+    std::unique_ptr<RecordingIndicator> m_recordingIndicator;
+    std::unique_ptr<ScreenRecorder> m_recorder;
+    RECT m_recordingArea{};
     bool m_settingsOpen = false;
     std::mt19937 m_random{std::random_device{}()};
     SaveQueue m_saveQueue;

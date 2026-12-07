@@ -41,3 +41,4 @@ BEGIN
 END
 
 IDR_SETTINGS_XAML RCDATA "Ui\\SettingsWindow.xaml"
+IDR_RECORDING_BAR_XAML RCDATA "Ui\\RecordingBar.xaml"

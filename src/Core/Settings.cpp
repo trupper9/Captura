@@ -20,6 +20,15 @@ constexpr const wchar_t* KEY_THEME = L"Theme";
 constexpr const wchar_t* KEY_ACRYLIC = L"Acrylic";
 constexpr const wchar_t* KEY_BACKGROUND_OPACITY = L"BackgroundOpacity";
 constexpr const wchar_t* KEY_CHECK_UPDATES = L"CheckUpdates";
+constexpr const wchar_t* KEY_GIF_HOTKEY_MODIFIERS = L"GifHotkeyModifiers";
+constexpr const wchar_t* KEY_GIF_HOTKEY_KEY = L"GifHotkeyKey";
+constexpr const wchar_t* KEY_GIF_QUALITY = L"GifQuality";
+constexpr const wchar_t* KEY_GIF_FRAMES_PER_SECOND = L"GifFramesPerSecond";
+constexpr const wchar_t* KEY_GIF_SCALE = L"GifScalePercent";
+constexpr const wchar_t* KEY_GIF_MAX_SECONDS = L"GifMaxSeconds";
+constexpr const wchar_t* KEY_GIF_SHOWS_CURSOR = L"GifShowsCursor";
+constexpr const wchar_t* KEY_GIF_LOOPS = L"GifLoops";
+constexpr int LAST_GIF_QUALITY = static_cast<int>(GifQuality::Small);
 constexpr int LAST_THEME = static_cast<int>(AppTheme::Dark);
 constexpr DWORD FOLDER_BUFFER_LENGTH = 32768;
 constexpr UINT ALLOWED_MODIFIERS = MOD_ALT | MOD_CONTROL | MOD_SHIFT | MOD_WIN;
@@ -38,6 +47,12 @@ UINT readNumber(const std::wstring& file, const wchar_t* key, UINT fallback)
 bool writeNumber(const std::wstring& file, const wchar_t* key, UINT value)
 {
     return WritePrivateProfileStringW(SECTION, key, std::to_wstring(value).c_str(), file.c_str()) != FALSE;
+}
+
+int readClamped(const std::wstring& file, const wchar_t* key, int fallback, int lowest, int highest)
+{
+    const auto value = static_cast<int>(GetPrivateProfileIntW(SECTION, key, fallback, file.c_str()));
+    return std::clamp(value, lowest, highest);
 }
 
 int readStyle(const std::wstring& file, const wchar_t* key, int fallback)
@@ -59,6 +74,36 @@ std::wstring readText(const std::wstring& file, const wchar_t* key, const std::w
     value.resize(length);
 
     return value;
+}
+
+void readGifSettings(const std::wstring& file, Settings& settings)
+{
+    const Settings defaults;
+    settings.gifHotkeyModifiers = readNumber(file, KEY_GIF_HOTKEY_MODIFIERS, defaults.gifHotkeyModifiers) &
+                                  ALLOWED_MODIFIERS;
+    settings.gifHotkeyKey = std::min(readNumber(file, KEY_GIF_HOTKEY_KEY, defaults.gifHotkeyKey), MAX_VIRTUAL_KEY);
+    settings.gifQuality = static_cast<GifQuality>(
+        readClamped(file, KEY_GIF_QUALITY, static_cast<int>(defaults.gifQuality), 0, LAST_GIF_QUALITY));
+    settings.gifFramesPerSecond = readClamped(file, KEY_GIF_FRAMES_PER_SECOND, defaults.gifFramesPerSecond,
+                                              MIN_GIF_FRAMES_PER_SECOND, MAX_GIF_FRAMES_PER_SECOND);
+    settings.gifScalePercent =
+        readClamped(file, KEY_GIF_SCALE, defaults.gifScalePercent, MIN_GIF_SCALE_PERCENT, MAX_GIF_SCALE_PERCENT);
+    settings.gifMaxSeconds =
+        readClamped(file, KEY_GIF_MAX_SECONDS, defaults.gifMaxSeconds, MIN_GIF_SECONDS, MAX_GIF_SECONDS);
+    settings.gifShowsCursor = readNumber(file, KEY_GIF_SHOWS_CURSOR, defaults.gifShowsCursor) != 0;
+    settings.gifLoops = readNumber(file, KEY_GIF_LOOPS, defaults.gifLoops) != 0;
+}
+
+bool writeGifSettings(const std::wstring& file, const Settings& settings)
+{
+    return writeNumber(file, KEY_GIF_HOTKEY_MODIFIERS, settings.gifHotkeyModifiers) &&
+           writeNumber(file, KEY_GIF_HOTKEY_KEY, settings.gifHotkeyKey) &&
+           writeInteger(file, KEY_GIF_QUALITY, static_cast<int>(settings.gifQuality)) &&
+           writeInteger(file, KEY_GIF_FRAMES_PER_SECOND, settings.gifFramesPerSecond) &&
+           writeInteger(file, KEY_GIF_SCALE, settings.gifScalePercent) &&
+           writeInteger(file, KEY_GIF_MAX_SECONDS, settings.gifMaxSeconds) &&
+           writeNumber(file, KEY_GIF_SHOWS_CURSOR, settings.gifShowsCursor) &&
+           writeNumber(file, KEY_GIF_LOOPS, settings.gifLoops);
 }
 
 }
@@ -98,6 +143,7 @@ Settings loadSettings(const std::wstring& file)
                                                      static_cast<UINT>(defaults.backgroundOpacity)));
     settings.backgroundOpacity = std::clamp(opacity, MIN_BACKGROUND_OPACITY, MAX_BACKGROUND_OPACITY);
     settings.checkUpdates = readNumber(file, KEY_CHECK_UPDATES, defaults.checkUpdates) != 0;
+    readGifSettings(file, settings);
 
     if (settings.saveFolder.empty()) {
         settings.saveFolder = defaultCaptureFolder();
@@ -118,7 +164,8 @@ bool saveSettings(const Settings& settings, const std::wstring& file)
                               writeNumber(file, KEY_THEME, static_cast<UINT>(settings.theme)) &&
                               writeNumber(file, KEY_ACRYLIC, settings.acrylicEnabled) &&
                               writeInteger(file, KEY_BACKGROUND_OPACITY, settings.backgroundOpacity) &&
-                              writeNumber(file, KEY_CHECK_UPDATES, settings.checkUpdates);
+                              writeNumber(file, KEY_CHECK_UPDATES, settings.checkUpdates) &&
+                              writeGifSettings(file, settings);
 
     return numbersSaved &&
            WritePrivateProfileStringW(SECTION, KEY_SAVE_FOLDER, settings.saveFolder.c_str(), file.c_str()) != FALSE;

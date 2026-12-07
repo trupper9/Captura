@@ -81,6 +81,14 @@ follow your monitor's refresh rate.
 </tr>
 </table>
 
+### 🎞️ Record a GIF
+**Alt + Shift + G** opens the same area selection, but records instead of taking a picture. A red frame
+and a small bar with the time and a **Stop** (*Parar*) button show while it records; neither ends up
+in the GIF. Press the shortcut again, click **Stop** or click the tray icon to finish: the GIF is saved,
+copied as a file (paste it into Discord, WhatsApp or a folder) and appears in the corner thumbnail,
+ready to drag. By default it records at 20 frames per second with the maximum quality: 256 colors per
+frame with dithering, and frames that did not change are merged so the file stays small.
+
 ## 🚀 Getting started
 
 1. Download and open [**CapturaApp-win-Setup.exe**](https://github.com/trupper9/Captura/releases/latest/download/CapturaApp-win-Setup.exe). It installs in seconds, without asking for
@@ -105,6 +113,7 @@ Installed apps → Captura**; your settings and saved screenshots stay.
 | Action | How |
 |---|---|
 | Capture | **Print Screen**, **Ctrl + Alt + S** (configurable) or click the tray icon |
+| Record a GIF | **Alt + Shift + G** (configurable); the same shortcut, **Stop** or the tray icon finishes it |
 | Cancel the selection | **Esc** or right button |
 | Open the image | Click the thumbnail |
 | Take it to another program | Drag the thumbnail |
@@ -166,6 +175,12 @@ Installed apps → Captura**; your settings and saved screenshots stay.
 | Theme | same as Windows (light or dark) |
 | Acrylic glass and background opacity | on, 30% |
 | Check for updates automatically | on |
+| GIF shortcut | Alt + Shift + G |
+| GIF quality | Maximum (256 colors with dithering) |
+| GIF frames per second | 20 (from 5 to 50) |
+| GIF size | 100% of the area (down to 25%) |
+| GIF maximum length | 30 seconds (up to 5 minutes) |
+| Show the cursor and loop the GIF | on |
 
 The Settings window is built with WinUI 3, in the same style as
 [Downloader](https://github.com/trupper9/Downloader): acrylic glass, side menu and cards. The shortcut
@@ -215,7 +230,7 @@ python scripts/style/spacing.py --check src tests
 
 | Folder | What is in it |
 |---|---|
-| `src/Core` | Testable library: animations, screen capture and cropping, PNG, clipboard, GPU, settings |
+| `src/Core` | Testable library: animations, screen capture and cropping, PNG, GIF recording, clipboard, GPU, settings |
 | `src/App` | The application: tray, shortcuts, selection, thumbnail and the WinUI 3 settings window |
 | `tests` | Unit tests, which also run under AddressSanitizer |
 | `build/Cpp.props` | Compiler flags shared by the projects |

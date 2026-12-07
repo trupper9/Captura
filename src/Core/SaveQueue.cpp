@@ -52,7 +52,7 @@ void SaveQueue::save(const SaveJob& job) const
 {
     auto file = std::make_unique<SavedFile>();
     file->captureId = job.captureId;
-    file->path = joinPath(job.folder, buildCaptureFileName());
+    file->path = joinPath(job.folder, buildCaptureFileName(L".png"));
     file->isSaved = ensureFolder(job.folder) && savePng(*job.image, file->path);
     postOwned(m_notifyWindow, m_savedMessage, std::move(file));
 }

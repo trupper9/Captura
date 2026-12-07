@@ -77,11 +77,11 @@ void clearTemporaryCaptures()
     std::filesystem::remove_all(temporaryCaptureFolder(), error);
 }
 
-std::wstring buildCaptureFileName()
+std::wstring buildCaptureFileName(std::wstring_view extension)
 {
     SYSTEMTIME now{};
     GetLocalTime(&now);
 
-    return std::format(L"Captura_{:04}-{:02}-{:02}_{:02}-{:02}-{:02}-{:03}.png", now.wYear, now.wMonth, now.wDay,
-                       now.wHour, now.wMinute, now.wSecond, now.wMilliseconds);
+    return std::format(L"Captura_{:04}-{:02}-{:02}_{:02}-{:02}-{:02}-{:03}{}", now.wYear, now.wMonth, now.wDay,
+                       now.wHour, now.wMinute, now.wSecond, now.wMilliseconds, extension);
 }
