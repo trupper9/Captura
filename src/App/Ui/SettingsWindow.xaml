@@ -44,6 +44,9 @@
             <NavigationViewItem Content="Animações" Tag="Animations">
                 <NavigationViewItem.Icon><FontIcon Glyph="&#xE7B5;" /></NavigationViewItem.Icon>
             </NavigationViewItem>
+            <NavigationViewItem Content="GIF" Tag="Gif">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE714;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
             <NavigationViewItem Content="Arquivos" Tag="Files">
                 <NavigationViewItem.Icon><FontIcon Glyph="&#xE8B7;" /></NavigationViewItem.Icon>
             </NavigationViewItem>
@@ -104,6 +107,39 @@
                                 <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center"
                                            Text="Mostra uma miniatura do centro da tela com as animações escolhidas." />
                             </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- GIF -->
+                <StackPanel x:Name="PageGif" Spacing="12" Visibility="Collapsed">
+                    <TextBlock Text="GIF" Style="{StaticResource SectionTitle}" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Como gravar" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBox x:Name="GifShortcutBox" Header="Atalho da gravação" PlaceholderText="Pressione as teclas do atalho"
+                                     MinWidth="280" HorizontalAlignment="Left" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="O atalho abre a seleção da área; o mesmo atalho, o botão Parar ou o ícone da bandeja terminam a gravação." />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Qualidade" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ComboBox x:Name="GifQualityBox" Header="Qualidade do GIF" MinWidth="280" />
+                            <NumberBox x:Name="GifFramesBox" Header="Quadros por segundo" Minimum="5" Maximum="50"
+                                       SpinButtonPlacementMode="Inline" SmallChange="5" LargeChange="10" MinWidth="200" HorizontalAlignment="Left" />
+                            <ComboBox x:Name="GifScaleBox" Header="Tamanho" MinWidth="280" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Mais quadros e tamanho maior deixam o GIF mais fluido e nítido, e o arquivo maior." />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel Spacing="8">
+                            <NumberBox x:Name="GifSecondsBox" Header="Duração máxima (segundos)" Minimum="5" Maximum="300"
+                                       SpinButtonPlacementMode="Inline" SmallChange="5" LargeChange="30" MinWidth="200" HorizontalAlignment="Left" />
+                            <ToggleSwitch x:Name="GifCursorSwitch" Header="Mostrar o cursor" />
+                            <ToggleSwitch x:Name="GifLoopSwitch" Header="Repetir o GIF sem parar" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
