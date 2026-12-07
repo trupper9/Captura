@@ -29,8 +29,8 @@ constexpr int WINDOW_HEIGHT = 620;
 constexpr int FIRST_SHOW_FRAMES = 3;
 constexpr int TEST_HOTKEY_ID = 0xBFFF;
 constexpr std::wstring_view PAGE_PREFIX = L"Page";
-constexpr std::array<std::wstring_view, 6> PAGES{L"General", L"Animations", L"Files", L"Conflicts", L"Appearance",
-                                                 L"Updates"};
+constexpr std::array<std::wstring_view, 7> PAGES{L"General",   L"Animations", L"Gif",    L"Files",
+                                                 L"Conflicts", L"Appearance", L"Updates"};
 constexpr double FULL_PERCENT = 100.0;
 
 void setCloaked(HWND window, bool cloaked)
@@ -64,6 +64,18 @@ std::vector<std::pair<std::wstring, AppTheme>> themeOptions()
     return {{L"O mesmo do Windows", AppTheme::System}, {L"Claro", AppTheme::Light}, {L"Escuro", AppTheme::Dark}};
 }
 
+std::vector<std::pair<std::wstring, GifQuality>> gifQualityOptions()
+{
+    return {{L"Máxima — 256 cores com pontilhado", GifQuality::Maximum},
+            {L"Equilibrada — 256 cores", GifQuality::Balanced},
+            {L"Pequena — 64 cores", GifQuality::Small}};
+}
+
+std::vector<std::pair<std::wstring, int>> gifScaleOptions()
+{
+    return {{L"100% — tamanho real", 100}, {L"75%", 75}, {L"50%", 50}, {L"25%", 25}};
+}
+
 // Tries the shortcut before accepting it, to warn right away when another program uses it.
 bool isHotkeyFree(HWND window, UINT modifiers, UINT key)
 {
@@ -80,15 +92,21 @@ bool isHotkeyFree(HWND window, UINT modifiers, UINT key)
     return true;
 }
 
-int secondsOf(const Controls::NumberBox& box)
+// An empty box gives the default; anything else is kept inside the limits.
+int numberOf(const Controls::NumberBox& box, int fallback, int minimum, int maximum)
 {
     const double value = box.Value();
 
     if (std::isnan(value)) {
-        return DEFAULT_DISPLAY_SECONDS;
+        return fallback;
     }
 
-    return std::clamp(static_cast<int>(std::lround(value)), MIN_DISPLAY_SECONDS, MAX_DISPLAY_SECONDS);
+    return std::clamp(static_cast<int>(std::lround(value)), minimum, maximum);
+}
+
+bool isSameShortcut(UINT modifiers, UINT key, UINT otherModifiers, UINT otherKey)
+{
+    return key != 0 && key == otherKey && modifiers == otherModifiers;
 }
 
 }
@@ -167,6 +185,9 @@ void SettingsWindow::bindControls()
         });
 
     m_shortcut = ShortcutBox(element<Controls::TextBox>(L"ShortcutBox"));
+    m_gifShortcut = ShortcutBox(element<Controls::TextBox>(L"GifShortcutBox"));
+    m_gifQuality = Choice<GifQuality>(element<Controls::ComboBox>(L"GifQualityBox"), gifQualityOptions());
+    m_gifScale = Choice<int>(element<Controls::ComboBox>(L"GifScaleBox"), gifScaleOptions());
     m_entry = Choice<int>(element<Controls::ComboBox>(L"EntryBox"), styleOptions(entryStyles()));
     m_exit = Choice<int>(element<Controls::ComboBox>(L"ExitBox"), styleOptions(exitStyles()));
     m_theme = Choice<AppTheme>(element<Controls::ComboBox>(L"ThemeBox"), themeOptions());
@@ -215,6 +236,13 @@ void SettingsWindow::loadValues(const SettingsChoice& current)
     element<Controls::ToggleSwitch>(L"AcrylicSwitch").IsOn(settings.acrylicEnabled);
     element<Controls::Slider>(L"OpacitySlider").Value(settings.backgroundOpacity);
     element<Controls::ToggleSwitch>(L"CheckUpdatesSwitch").IsOn(settings.checkUpdates);
+    m_gifShortcut.set(settings.gifHotkeyModifiers, settings.gifHotkeyKey);
+    m_gifQuality.set(settings.gifQuality);
+    element<Controls::NumberBox>(L"GifFramesBox").Value(settings.gifFramesPerSecond);
+    m_gifScale.set(settings.gifScalePercent);
+    element<Controls::NumberBox>(L"GifSecondsBox").Value(settings.gifMaxSeconds);
+    element<Controls::ToggleSwitch>(L"GifCursorSwitch").IsOn(settings.gifShowsCursor);
+    element<Controls::ToggleSwitch>(L"GifLoopSwitch").IsOn(settings.gifLoops);
     updateFolderRow();
     updateOpacityText();
     refreshConflicts();
@@ -317,16 +345,29 @@ void SettingsWindow::save()
     settings.hotkeyModifiers = m_shortcut.modifiers();
     settings.hotkeyKey = m_shortcut.key();
     settings.usePrintScreen = element<Controls::ToggleSwitch>(L"PrintScreenSwitch").IsOn();
-    settings.displaySeconds = secondsOf(element<Controls::NumberBox>(L"SecondsBox"));
+    settings.displaySeconds = numberOf(element<Controls::NumberBox>(L"SecondsBox"), DEFAULT_DISPLAY_SECONDS,
+                                       MIN_DISPLAY_SECONDS, MAX_DISPLAY_SECONDS);
     settings.entryAnimation = m_entry.get();
     settings.exitAnimation = m_exit.get();
     settings.autoSave = element<Controls::ToggleSwitch>(L"AutoSaveSwitch").IsOn();
     settings.saveFolder = std::wstring(element<Controls::TextBox>(L"FolderBox").Text());
     settings.checkUpdates = element<Controls::ToggleSwitch>(L"CheckUpdatesSwitch").IsOn();
     choice.startWithWindows = element<Controls::ToggleSwitch>(L"StartupSwitch").IsOn();
+    readGifValues(settings);
 
     if (!isHotkeyFree(windowHandle(m_window), settings.hotkeyModifiers, settings.hotkeyKey)) {
         showError(L"Esse atalho já está sendo usado por outro programa. Escolha outro.");
+        return;
+    }
+
+    if (isSameShortcut(settings.hotkeyModifiers, settings.hotkeyKey, settings.gifHotkeyModifiers,
+                       settings.gifHotkeyKey)) {
+        showError(L"O atalho do GIF precisa ser diferente do atalho da captura.");
+        return;
+    }
+
+    if (!isHotkeyFree(windowHandle(m_window), settings.gifHotkeyModifiers, settings.gifHotkeyKey)) {
+        showError(L"O atalho do GIF já está sendo usado por outro programa. Escolha outro.");
         return;
     }
 
@@ -340,6 +381,21 @@ void SettingsWindow::save()
     }
 
     close();
+}
+
+void SettingsWindow::readGifValues(Settings& settings) const
+{
+    settings.gifHotkeyModifiers = m_gifShortcut.modifiers();
+    settings.gifHotkeyKey = m_gifShortcut.key();
+    settings.gifQuality = m_gifQuality.get();
+    settings.gifFramesPerSecond = numberOf(element<Controls::NumberBox>(L"GifFramesBox"),
+                                           DEFAULT_GIF_FRAMES_PER_SECOND, MIN_GIF_FRAMES_PER_SECOND,
+                                           MAX_GIF_FRAMES_PER_SECOND);
+    settings.gifScalePercent = m_gifScale.get();
+    settings.gifMaxSeconds = numberOf(element<Controls::NumberBox>(L"GifSecondsBox"), DEFAULT_GIF_SECONDS,
+                                      MIN_GIF_SECONDS, MAX_GIF_SECONDS);
+    settings.gifShowsCursor = element<Controls::ToggleSwitch>(L"GifCursorSwitch").IsOn();
+    settings.gifLoops = element<Controls::ToggleSwitch>(L"GifLoopSwitch").IsOn();
 }
 
 void SettingsWindow::close()

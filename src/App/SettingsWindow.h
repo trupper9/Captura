@@ -53,6 +53,7 @@ private:
     void previewAppearance();
     void browseFolder();
     void save();
+    void readGifValues(Settings& settings) const;
     void close();
     void showError(std::wstring_view message);
     Settings appearanceDraft() const;
@@ -63,6 +64,9 @@ private:
     winrt::Microsoft::UI::Xaml::FrameworkElement m_root{nullptr};
     std::unique_ptr<GlassBackdrop> m_glass;
     ShortcutBox m_shortcut;
+    ShortcutBox m_gifShortcut;
+    Choice<GifQuality> m_gifQuality;
+    Choice<int> m_gifScale;
     Choice<int> m_entry;
     Choice<int> m_exit;
     Choice<AppTheme> m_theme;
